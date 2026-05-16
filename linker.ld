@@ -21,6 +21,7 @@ SECTIONS
     .rodata : ALIGN(4096)
     {
         *(.rodata .rodata.*)
+        *(.limine_reqs)
     } :rodata
 
     .data : ALIGN(4096)

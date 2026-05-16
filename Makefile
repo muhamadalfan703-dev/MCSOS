@@ -1,70 +1,107 @@
+.RECIPEPREFIX := >
 SHELL := /usr/bin/env bash
-.DEFAULT_GOAL := help
-
-.PHONY: help meta check smoke qemu-version proof qemu-probe repro test clean distclean tree
 
 BUILD_DIR := build
-SMOKE_DIR := smoke
 
-help:
-	@echo "MCSOS Makefile - M0 + M1 targets:"
-	@echo "  make smoke        - build freestanding smoke object (M0)"
-	@echo "  make qemu-version - check QEMU version (M0)"
-	@echo "  make tree         - show repository structure"
-	@echo "  make meta         - collect host and toolchain metadata"
-	@echo "  make check        - verify required tools and repository path"
-	@echo "  make proof        - build freestanding x86_64 ELF proof"
-	@echo "  make qemu-probe   - verify QEMU machine and OVMF availability"
-	@echo "  make repro        - run reproducibility check for proof artifact"
-	@echo "  make test         - run all M1 checks"
-	@echo "  make clean        - remove generated proof output"
-	@echo "  make distclean    - remove all generated build output"
+KERNEL := $(BUILD_DIR)/kernel.elf
+PANIC_KERNEL := $(BUILD_DIR)/kernel.panic.elf
 
-smoke:
-	@mkdir -p \$(BUILD_DIR)/smoke
-	clang --target=x86_64-unknown-none \
-	  -ffreestanding \
-	  -fno-stack-protector \
-	  -fno-pic \
-	  -mno-red-zone \
-	  -mno-mmx -mno-sse -mno-sse2 \
-	  -Wall -Wextra -Werror \
-	  -std=c17 \
-	  -c \$(SMOKE_DIR)/freestanding.c \
-	  -o \$(BUILD_DIR)/smoke/freestanding.o
-	readelf -h \$(BUILD_DIR)/smoke/freestanding.o | tee \$(BUILD_DIR)/smoke/readelf-header.txt
-	objdump -drwC \$(BUILD_DIR)/smoke/freestanding.o | tee \$(BUILD_DIR)/smoke/objdump.txt >/dev/null
-	file \$(BUILD_DIR)/smoke/freestanding.o | tee \$(BUILD_DIR)/smoke/file.txt
+MAP := $(BUILD_DIR)/kernel.map
+PANIC_MAP := $(BUILD_DIR)/kernel.panic.map
 
-qemu-version:
-	@qemu-system-x86_64 --version
-	@echo "QEMU exists. M0 does not boot a kernel image."
+DISASM := $(BUILD_DIR)/kernel.disasm.txt
+SYMS := $(BUILD_DIR)/kernel.syms.txt
 
-tree:
-	@tree -a -L 3
+ISO := $(BUILD_DIR)/mcsos.iso
 
-meta:
-	@./tools/scripts/collect_meta.sh
+CC := clang
+LD := ld.lld
+OBJDUMP := objdump
+READELF := readelf
+NM := nm
 
-check:
-	@./tools/scripts/check_toolchain.sh
+COMMON_CFLAGS := \
+--target=x86_64-unknown-none-elf \
+-std=c17 \
+-ffreestanding \
+-fno-builtin \
+-fno-stack-protector \
+-fno-stack-check \
+-fno-pic \
+-fno-pie \
+-fno-lto \
+-m64 \
+-march=x86-64 \
+-mabi=sysv \
+-mno-red-zone \
+-mno-mmx \
+-mno-sse \
+-mno-sse2 \
+-mcmodel=kernel \
+-Wall \
+-Wextra \
+-Werror \
+-Ikernel/arch/x86_64/include \
+-Ikernel/include
 
-proof:
-	@./tools/scripts/proof_compile.sh
+CFLAGS := $(COMMON_CFLAGS)
+PANIC_CFLAGS := $(COMMON_CFLAGS) -DMCSOS_M3_TRIGGER_PANIC=1
 
-qemu-probe:
-	@./tools/scripts/qemu_probe.sh
+LDFLAGS := \
+-nostdlib \
+-static \
+-z max-page-size=0x1000 \
+-T linker.ld
 
-repro:
-	@./tools/scripts/repro_check.sh
+SRC_C := $(shell find kernel -name '*.c' | LC_ALL=C sort)
 
-test: meta check proof qemu-probe repro
-	@echo "OK: M1 test suite passed"
+OBJ := $(patsubst %.c,$(BUILD_DIR)/normal/%.o,$(SRC_C))
+PANIC_OBJ := $(patsubst %.c,$(BUILD_DIR)/panic/%.o,$(SRC_C))
+
+.PHONY: all build panic inspect audit iso run test clean distclean
+
+all: build inspect
+
+build: $(KERNEL)
+
+panic: $(PANIC_KERNEL)
+
+$(BUILD_DIR)/normal/%.o: %.c
+>mkdir -p $(dir $@)
+>$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/panic/%.o: %.c
+>mkdir -p $(dir $@)
+>$(CC) $(PANIC_CFLAGS) -c $< -o $@
+
+$(KERNEL): $(OBJ) linker.ld
+>mkdir -p $(BUILD_DIR)
+>$(LD) $(LDFLAGS) -Map=$(MAP) -o $@ $(OBJ)
+
+$(PANIC_KERNEL): $(PANIC_OBJ) linker.ld
+>mkdir -p $(BUILD_DIR)
+>$(LD) $(LDFLAGS) -Map=$(PANIC_MAP) -o $@ $(PANIC_OBJ)
+
+inspect: $(KERNEL)
+>$(READELF) -h $(KERNEL) > $(BUILD_DIR)/kernel.readelf.header.txt
+>$(READELF) -l $(KERNEL) > $(BUILD_DIR)/kernel.readelf.programs.txt
+>$(NM) -n $(KERNEL) > $(SYMS)
+>$(OBJDUMP) -d -Mintel $(KERNEL) > $(DISASM)
+
+audit: inspect panic
+>! $(NM) -u $(KERNEL) | grep .
+>! $(NM) -u $(PANIC_KERNEL) | grep .
+
+iso: $(KERNEL)
+>./tools/scripts/make_iso.sh
+
+run: iso
+>./tools/scripts/run_qemu.sh
+
+test: run
 
 clean:
-	@rm -rf \$(BUILD_DIR)/proof \$(BUILD_DIR)/repro \$(BUILD_DIR)/smoke
-	@echo "OK: cleaned build outputs"
+>rm -rf $(BUILD_DIR)
 
-distclean:
-	@rm -rf \$(BUILD_DIR)
-	@echo "OK: removed all build output"
+distclean: clean
+>rm -rf iso_root limine

@@ -1,9 +1,14 @@
+# Generated build output
 build/
 iso_root/
-*.iso
-*.img
-*.elf
-*.map
+
+# Third party (fetched at build time)
+third_party/limine/
+
+# Object and binary files
 *.o
 *.d
-third_party/limine/
+
+# Configs dikecualikan dari ignore
+!configs/
+!configs/**

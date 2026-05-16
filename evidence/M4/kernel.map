@@ -1,0 +1,111 @@
+             VMA              LMA     Size Align Out     In      Symbol
+               0                0 ffffffff80000000     1 . = 0xffffffff80000000
+ffffffff80000000                0        0     1 __kernel_start = .
+ffffffff80000000 ffffffff80000000      f4c  4096 .text
+ffffffff80000000 ffffffff80000000      227    16         build/normal/kernel/arch/x86_64/idt.o:(.text)
+ffffffff80000000 ffffffff80000000       94     1                 x86_64_idt_set_gate
+ffffffff800000a0 ffffffff800000a0        d     1                 x86_64_idt_base_for_test
+ffffffff800000b0 ffffffff800000b0       10     1                 x86_64_idt_limit_for_test
+ffffffff800000c0 ffffffff800000c0      132     1                 x86_64_idt_init
+ffffffff80000200 ffffffff80000200       16     1                 lidt
+ffffffff80000220 ffffffff80000220        7     1                 x86_64_trigger_breakpoint_for_test
+ffffffff80000228 ffffffff80000228        0     4         build/normal/kernel/arch/x86_64/limine_requests.o:(.text)
+ffffffff80000230 ffffffff80000230      1f7    16         build/normal/kernel/core/kmain.o:(.text)
+ffffffff80000230 ffffffff80000230       b2     1                 kmain
+ffffffff800002f0 ffffffff800002f0       15     1                 cpu_read_rflags
+ffffffff80000310 ffffffff80000310       d5     1                 m4_selftest
+ffffffff800003f0 ffffffff800003f0       13     1                 cpu_halt_forever
+ffffffff80000410 ffffffff80000410        7     1                 cpu_cli
+ffffffff80000420 ffffffff80000420        7     1                 cpu_hlt
+ffffffff80000430 ffffffff80000430      17e    16         build/normal/kernel/core/log.o:(.text)
+ffffffff80000430 ffffffff80000430       15     1                 log_init
+ffffffff80000450 ffffffff80000450       3d     1                 log_putc
+ffffffff80000490 ffffffff80000490       39     1                 log_write
+ffffffff800004d0 ffffffff800004d0       25     1                 log_writeln
+ffffffff80000500 ffffffff80000500       61     1                 log_hex64
+ffffffff80000570 ffffffff80000570       3e     1                 log_key_value_hex64
+ffffffff800005b0 ffffffff800005b0      287    16         build/normal/kernel/core/panic.o:(.text)
+ffffffff800005b0 ffffffff800005b0      15a     1                 kernel_panic_at
+ffffffff80000710 ffffffff80000710       15     1                 cpu_read_rflags
+ffffffff80000730 ffffffff80000730        7     1                 cpu_cli
+ffffffff80000740 ffffffff80000740       c3     1                 log_dec_u32
+ffffffff80000810 ffffffff80000810       13     1                 cpu_halt_forever
+ffffffff80000830 ffffffff80000830        7     1                 cpu_hlt
+ffffffff80000840 ffffffff80000840      1d1    16         build/normal/kernel/core/serial.o:(.text)
+ffffffff80000840 ffffffff80000840       6d     1                 serial_init
+ffffffff800008b0 ffffffff800008b0       23     1                 outb
+ffffffff800008e0 ffffffff800008e0       7f     1                 serial_putc
+ffffffff80000960 ffffffff80000960       21     1                 serial_transmit_empty
+ffffffff80000990 ffffffff80000990       55     1                 serial_write
+ffffffff800009f0 ffffffff800009f0       21     1                 inb
+ffffffff80000a20 ffffffff80000a20      1f2    16         build/normal/kernel/core/trap.o:(.text)
+ffffffff80000a20 ffffffff80000a20        d     1                 m4_trap_count_for_test
+ffffffff80000a30 ffffffff80000a30       b5     1                 x86_64_trap_dispatch
+ffffffff80000af0 ffffffff80000af0       41     1                 trap_name
+ffffffff80000b40 ffffffff80000b40       d2     1                 log_trap_frame
+ffffffff80000c20 ffffffff80000c20      1e3    16         build/normal/kernel/lib/memory.o:(.text)
+ffffffff80000c20 ffffffff80000c20       59     1                 memset
+ffffffff80000c80 ffffffff80000c80       6e     1                 memcpy
+ffffffff80000cf0 ffffffff80000cf0      113     1                 memmove
+ffffffff80000e04 ffffffff80000e04      148     4         build/normal/kernel/arch/x86_64/isr.o:(.text)
+ffffffff80000e04 ffffffff80000e04       3c     1                 isr_common
+ffffffff80000e40 ffffffff80000e40        9     1                 isr_stub_0
+ffffffff80000e49 ffffffff80000e49        9     1                 isr_stub_1
+ffffffff80000e52 ffffffff80000e52        9     1                 isr_stub_2
+ffffffff80000e5b ffffffff80000e5b        9     1                 isr_stub_3
+ffffffff80000e64 ffffffff80000e64        9     1                 isr_stub_4
+ffffffff80000e6d ffffffff80000e6d        9     1                 isr_stub_5
+ffffffff80000e76 ffffffff80000e76        9     1                 isr_stub_6
+ffffffff80000e7f ffffffff80000e7f        9     1                 isr_stub_7
+ffffffff80000e88 ffffffff80000e88        7     1                 isr_stub_8
+ffffffff80000e8f ffffffff80000e8f        9     1                 isr_stub_9
+ffffffff80000e98 ffffffff80000e98        7     1                 isr_stub_10
+ffffffff80000e9f ffffffff80000e9f        7     1                 isr_stub_11
+ffffffff80000ea6 ffffffff80000ea6        7     1                 isr_stub_12
+ffffffff80000ead ffffffff80000ead        7     1                 isr_stub_13
+ffffffff80000eb4 ffffffff80000eb4        7     1                 isr_stub_14
+ffffffff80000ebb ffffffff80000ebb        9     1                 isr_stub_15
+ffffffff80000ec4 ffffffff80000ec4        9     1                 isr_stub_16
+ffffffff80000ecd ffffffff80000ecd        7     1                 isr_stub_17
+ffffffff80000ed4 ffffffff80000ed4        9     1                 isr_stub_18
+ffffffff80000edd ffffffff80000edd        9     1                 isr_stub_19
+ffffffff80000ee6 ffffffff80000ee6        9     1                 isr_stub_20
+ffffffff80000eef ffffffff80000eef        7     1                 isr_stub_21
+ffffffff80000ef6 ffffffff80000ef6        9     1                 isr_stub_22
+ffffffff80000eff ffffffff80000eff        9     1                 isr_stub_23
+ffffffff80000f08 ffffffff80000f08        9     1                 isr_stub_24
+ffffffff80000f11 ffffffff80000f11        9     1                 isr_stub_25
+ffffffff80000f1a ffffffff80000f1a        9     1                 isr_stub_26
+ffffffff80000f23 ffffffff80000f23        9     1                 isr_stub_27
+ffffffff80000f2c ffffffff80000f2c        9     1                 isr_stub_28
+ffffffff80000f35 ffffffff80000f35        7     1                 isr_stub_29
+ffffffff80000f3c ffffffff80000f3c        7     1                 isr_stub_30
+ffffffff80000f43 ffffffff80000f43        9     1                 isr_stub_31
+ffffffff80001000 ffffffff80001000      788  4096 .rodata
+ffffffff80001000 ffffffff80001000      64a     1         <internal>:(.rodata.str1.1)
+ffffffff80001650 ffffffff80001650       11    16         build/normal/kernel/core/log.o:(.rodata)
+ffffffff80001650 ffffffff80001650       11     1                 log_hex64.digits
+ffffffff80001668 ffffffff80001668      100     8         build/normal/kernel/arch/x86_64/isr.o:(.rodata)
+ffffffff80001668 ffffffff80001668      100     1                 x86_64_exception_stubs
+ffffffff80001770 ffffffff80001770       18    16         build/normal/kernel/arch/x86_64/limine_requests.o:(.limine_reqs)
+ffffffff80001770 ffffffff80001770       18     1                 limine_base_revision
+ffffffff80002000 ffffffff80002000      100  4096 .data
+ffffffff80002000 ffffffff80002000      100    16         build/normal/kernel/core/trap.o:(.data)
+ffffffff80002000 ffffffff80002000      100     1                 exception_names
+ffffffff80003000 ffffffff80003000     1018  4096 .bss
+ffffffff80003000 ffffffff80003000     100a    16         build/normal/kernel/arch/x86_64/idt.o:(.bss)
+ffffffff80003000 ffffffff80003000     1000     1                 idt
+ffffffff80004000 ffffffff80004000        a     1                 idtr
+ffffffff8000400c ffffffff8000400c        4     4         build/normal/kernel/core/log.o:(.bss)
+ffffffff8000400c ffffffff8000400c        4     1                 g_log_ready
+ffffffff80004010 ffffffff80004010        8     8         build/normal/kernel/core/trap.o:(.bss)
+ffffffff80004010 ffffffff80004010        8     1                 trap_count
+ffffffff80004018 ffffffff80004018        0     1 __kernel_end = .
+               0                0       42     1 .comment
+               0                0       42     1         <internal>:(.comment)
+               0                0      858     8 .symtab
+               0                0      858     8         <internal>:(.symtab)
+               0                0       3d     1 .shstrtab
+               0                0       3d     1         <internal>:(.shstrtab)
+               0                0      446     1 .strtab
+               0                0      446     1         <internal>:(.strtab)

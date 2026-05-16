@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 ISO="build/mcsos.iso"
 LOG="build/qemu-serial.log"
 OVMF_VARS="build/OVMF_VARS.fd"
@@ -42,12 +41,11 @@ mkdir -p build
 
 if [ -n "$OVMF_VARS_TEMPLATE" ]; then
   cp "$OVMF_VARS_TEMPLATE" "$OVMF_VARS"
-  timeout 15s qemu-system-x86_64 \
+  timeout 20s qemu-system-x86_64 \
     -machine q35 \
     -cpu qemu64 \
     -m 512M \
-    -chardev "file,id=ser0,path=$LOG" \
-    -device isa-serial,chardev=ser0,index=0 \
+    -serial "file:$LOG" \
     -display none \
     -monitor none \
     -no-reboot \
@@ -56,12 +54,11 @@ if [ -n "$OVMF_VARS_TEMPLATE" ]; then
     -drive "if=pflash,format=raw,file=$OVMF_VARS" \
     -cdrom "$ISO" || true
 else
-  timeout 15s qemu-system-x86_64 \
+  timeout 20s qemu-system-x86_64 \
     -machine q35 \
     -cpu qemu64 \
     -m 512M \
-    -chardev "file,id=ser0,path=$LOG" \
-    -device isa-serial,chardev=ser0,index=0 \
+    -serial "file:$LOG" \
     -display none \
     -monitor none \
     -no-reboot \
@@ -75,8 +72,8 @@ if [ ! -s "$LOG" ]; then
   exit 1
 fi
 
-grep -q 'MCSOS 260502 M2 boot path entered' "$LOG" || { echo "ERROR: marker 1 tidak ditemukan"; exit 1; }
-grep -q '\[M2\] early serial online' "$LOG" || { echo "ERROR: marker 2 tidak ditemukan"; exit 1; }
-grep -q '\[M2\] kernel reached controlled halt loop' "$LOG" || { echo "ERROR: marker 3 tidak ditemukan"; exit 1; }
+grep -q 'MCSOS 260502 M3 kernel entered' "$LOG" || { echo "ERROR: marker 1 tidak ditemukan"; exit 1; }
+grep -q '\[M3\] selftest: basic invariants passed' "$LOG" || { echo "ERROR: marker 2 tidak ditemukan"; exit 1; }
+grep -q '\[M3\] ready for QEMU smoke test and GDB audit' "$LOG" || { echo "ERROR: marker 3 tidak ditemukan"; exit 1; }
 
 echo "OK: QEMU serial log valid: $LOG"

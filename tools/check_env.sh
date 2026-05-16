@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 META_DIR="$ROOT_DIR/build/meta"
 mkdir -p "$META_DIR"
-
 fail=0
-
 say() { printf '[M0] %s\n' "$*"; }
 check_tool() {
   local tool="$1"
@@ -17,22 +14,19 @@ check_tool() {
     fail=1
   fi
 }
-
 say "Repository root: $ROOT_DIR"
 case "$ROOT_DIR" in
   /mnt/c/*|/mnt/d/*|/mnt/e/*)
-    printf '[WARN] Repository appears to be on a Windows-mounted filesystem. Move it to ~/src/mcsos for this practicum.\n'
+    printf '[WARN] Repository appears to be on a Windows-mounted filesystem.\n'
     ;;
   *)
     printf '[OK] Repository is not under /mnt/<drive>.\n'
     ;;
 esac
-
 say "Checking required tools"
 for tool in git make clang ld.lld llvm-readelf llvm-objdump readelf objdump nasm qemu-system-x86_64 gdb python3 shellcheck cppcheck; do
   check_tool "$tool"
 done
-
 say "Writing toolchain metadata"
 {
   echo "date_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -40,7 +34,7 @@ say "Writing toolchain metadata"
   echo "uname=$(uname -a)"
   echo "wsl_distro=${WSL_DISTRO_NAME:-unknown}"
   echo "shell=$SHELL"
-  echo
+  echo ""
   echo "## Tool versions"
   git --version || true
   make --version | head -n 1 || true
@@ -57,15 +51,9 @@ say "Writing toolchain metadata"
   shellcheck --version | head -n 2 || true
   cppcheck --version || true
 } > "$META_DIR/toolchain-versions.txt"
-
 say "Metadata written to build/meta/toolchain-versions.txt"
-
 if [ "$fail" -ne 0 ]; then
   say "Environment check failed. Install missing tools before continuing."
   exit 1
 fi
-
 say "Environment check completed. This means the M0 environment is checkable, not that the OS can boot."
-EOF
-
-chmod +x tools/check_env.sh

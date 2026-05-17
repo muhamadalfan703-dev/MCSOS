@@ -1,0 +1,6 @@
+.less-history-file:
+.search
+"arch/x86_64/include/mcsos/arch/io.h
+"core/kmain.c
+"core/serial.c
+"dev/null || true

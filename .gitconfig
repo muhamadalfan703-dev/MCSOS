@@ -1,0 +1,10 @@
+[user]
+	name = Nama Mahasiswa atcacing cacing naga
+	email = muhamadalfan703@gmail.com
+[init]
+	defaultBranch = main
+[core]
+	autocrlf = input
+	pager = cat
+[pull]
+	rebase = false

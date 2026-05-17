@@ -1,339 +1,4 @@
 
-if [ ! -s "$LOG" ]; then
-  echo "ERROR: serial log kosong: $LOG" >&2
-  exit 1
-fi
-
-grep -q 'MCSOS 260502 M2 boot path entered' "$LOG" || { echo "ERROR: marker 1 tidak ditemukan"; exit 1; }
-grep -q '\[M2\] early serial online' "$LOG" || { echo "ERROR: marker 2 tidak ditemukan"; exit 1; }
-grep -q '\[M2\] kernel reached controlled halt loop' "$LOG" || { echo "ERROR: marker 3 tidak ditemukan"; exit 1; }
-
-echo "OK: QEMU serial log valid: $LOG"
-EOF
-
-chmod +x tools/scripts/run_qemu.sh
-make grade
-chmod +x tools/scripts/grade_m2.sh
-make grade
-cat > tools/scripts/grade_m2.sh <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-
-required_files=(
-  build/kernel.elf
-  build/kernel.map
-  build/inspect/readelf-header.txt
-  build/inspect/readelf-program-headers.txt
-  build/inspect/objdump-disassembly.txt
-  build/inspect/nm-symbols.txt
-  build/mcsos.iso
-  build/mcsos.iso.sha256
-  build/qemu-serial.log
-)
-
-for f in "${required_files[@]}"; do
-  if [ ! -s "$f" ]; then
-    echo "ERROR: artefak tidak ada atau kosong: $f" >&2
-    exit 1
-  fi
-  echo "OK artifact: $f"
-done
-
-grep -q 'Class:.*ELF64' build/inspect/readelf-header.txt
-grep -q 'Machine:.*Advanced Micro Devices X86-64' build/inspect/readelf-header.txt
-grep -q 'Entry point address:.*0xffffffff80000000' build/inspect/readelf-header.txt
-grep -q 'MCSOS 260502 M2 boot path entered' build/qemu-serial.log
-grep -q '\[M2\] early serial online' build/qemu-serial.log
-grep -q '\[M2\] kernel reached controlled halt loop' build/qemu-serial.log
-
-echo "OK: M2 local grading checks passed"
-EOF
-
-chmod +x tools/scripts/grade_m2.sh
-make grade
-cd ~/src/mcsos
-git status --short
-./tools/scripts/m2_preflight.sh
-make distclean
-make meta
-make grade
-./tools/scripts/collect_meta.sh
-git add -A
-git status --short
-git commit -m "M2: boot image, kernel ELF64, early serial console, readiness gate"
-cd ~/src/mcsos
-git status --short
-./tools/scripts/m2_preflight.sh
-mkdir -p kernel/arch/x86_64/include/mcsos/arch kernel/core kernel/lib configs/limine tools/scripts
-make check-scripts
-sudo apt install -y shellcheck
-make check-scripts
-make distclean
-make check-src
-make build
-make inspect
-cat build/inspect/readelf-header.txt
-cat build/inspect/readelf-program-headers.txt
-head -n 40 build/inspect/nm-symbols.txt
-./tools/scripts/fetch_limine.sh
-cat build/meta/limine-revision.txt
-make image
-sha256sum -c build/mcsos.iso.sha256
-make run
-cat build/qemu-serial.log
-make image
-sha256sum -c build/mcsos.iso.sha256
-make grade
-git status --short
-git add Makefile linker.ld configs/limine/limine.conf kernel tools docs .gitignore
-git commit -m "M2: add bootable kernel ELF and early serial console"
-git rev-parse HEAD | tee build/meta/m2-commit.txt
-make test
-make run
-make qemu
-git status
-ls build/kernel.elf
-ls build/mcsos.iso
-cat build/qemu-serial.log
-pwd
-case "$PWD" in /mnt/c/*|/mnt/d/*|/mnt/e/*) echo "WARN: pindahkan repository ke filesystem Linux WSL" ;; *) echo "OK: filesystem Linux" ;; esac
-git status --short
-git branch --show-current
-git log --oneline -5
-cat >> .gitignore <<'EOF'
-build/
-iso_root/
-limine/
-*.iso
-*.log
-*.o
-*.elf
-*.map
-*.disasm.txt
-EOF
-
-test -f README.md && echo "OK README"
-test -d docs && echo "OK docs"
-test -d tools/scripts && echo "OK scripts"
-command -v clang
-command -v ld.lld
-command -v readelf
-command -v objdump
-command -v nm
-command -v make
-test -f linker.ld || echo "MISSING linker.ld"
-test -f kernel/core/kmain.c || echo "MISSING kernel/core/kmain.c"
-test -f kernel/core/serial.c || echo "MISSING kernel/core/serial.c"
-test -f kernel/lib/memory.c || echo "MISSING kernel/lib/memory.c"
-test -f kernel/arch/x86_64/include/mcsos/arch/io.h || echo "MISSING io.h"
-make clean
-make build
-make inspect || true
-command -v qemu-system-x86_64 || echo "QEMU belum tersedia"
-command -v xorriso || echo "xorriso belum tersedia"
-find /usr/share -iname 'OVMF_CODE*.fd' -o -iname 'OVMF_VARS*.fd' | sort
-nano tools/scripts/m3_preflight.sh
-chmod +x tools/scripts/m3_preflight.sh
-./tools/scripts/m3_preflight.sh
-nano kernel/arch/x86_64/include/mcsos/arch/io.h
-nano kernel/arch/x86_64/include/mcsos/arch/cpu.h
-nano kernel/include/mcsos/kernel/version.h
-mkdir -p kernel/include/mcsos/kernel
-tree kernel
-nano kernel/include/mcsos/kernel/version.h
-nano kernel/include/mcsos/kernel/log.h
-nano kernel/include/mcsos/kernel/panic.h
-nano kernel/core/serial.c
-nano kernel/core/log.c
-nano kernel/core/panic.c
-nano kernel/lib/memory.c
-nano kernel/core/kmain.c
-nano linker.ld
-nano makefile
-make clean
-make build
-make panic
-make inspect
-make audit
-rm Makefile
-cat > Makefile <<'EOF'
-.RECIPEPREFIX := >
-SHELL := /usr/bin/env bash
-
-BUILD_DIR := build
-
-KERNEL := $(BUILD_DIR)/kernel.elf
-PANIC_KERNEL := $(BUILD_DIR)/kernel.panic.elf
-
-MAP := $(BUILD_DIR)/kernel.map
-PANIC_MAP := $(BUILD_DIR)/kernel.panic.map
-
-DISASM := $(BUILD_DIR)/kernel.disasm.txt
-SYMS := $(BUILD_DIR)/kernel.syms.txt
-
-ISO := $(BUILD_DIR)/mcsos.iso
-
-CC := clang
-LD := ld.lld
-OBJDUMP := objdump
-READELF := readelf
-NM := nm
-
-COMMON_CFLAGS := \
---target=x86_64-unknown-none-elf \
--std=c17 \
--ffreestanding \
--fno-builtin \
--fno-stack-protector \
--fno-stack-check \
--fno-pic \
--fno-pie \
--fno-lto \
--m64 \
--march=x86-64 \
--mabi=sysv \
--mno-red-zone \
--mno-mmx \
--mno-sse \
--mno-sse2 \
--mcmodel=kernel \
--Wall \
--Wextra \
--Werror \
--Ikernel/arch/x86_64/include \
--Ikernel/include
-
-CFLAGS := $(COMMON_CFLAGS)
-PANIC_CFLAGS := $(COMMON_CFLAGS) -DMCSOS_M3_TRIGGER_PANIC=1
-
-LDFLAGS := \
--nostdlib \
--static \
--z max-page-size=0x1000 \
--T linker.ld
-
-SRC_C := $(shell find kernel -name '*.c' | LC_ALL=C sort)
-
-OBJ := $(patsubst %.c,$(BUILD_DIR)/normal/%.o,$(SRC_C))
-PANIC_OBJ := $(patsubst %.c,$(BUILD_DIR)/panic/%.o,$(SRC_C))
-
-.PHONY: all build panic inspect audit iso run test clean distclean
-
-all: build inspect
-
-build: $(KERNEL)
-
-panic: $(PANIC_KERNEL)
-
-$(BUILD_DIR)/normal/%.o: %.c
->mkdir -p $(dir $@)
->$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/panic/%.o: %.c
->mkdir -p $(dir $@)
->$(CC) $(PANIC_CFLAGS) -c $< -o $@
-
-$(KERNEL): $(OBJ) linker.ld
->mkdir -p $(BUILD_DIR)
->$(LD) $(LDFLAGS) -Map=$(MAP) -o $@ $(OBJ)
-
-$(PANIC_KERNEL): $(PANIC_OBJ) linker.ld
->mkdir -p $(BUILD_DIR)
->$(LD) $(LDFLAGS) -Map=$(PANIC_MAP) -o $@ $(PANIC_OBJ)
-
-inspect: $(KERNEL)
->$(READELF) -h $(KERNEL) > $(BUILD_DIR)/kernel.readelf.header.txt
->$(READELF) -l $(KERNEL) > $(BUILD_DIR)/kernel.readelf.programs.txt
->$(NM) -n $(KERNEL) > $(SYMS)
->$(OBJDUMP) -d -Mintel $(KERNEL) > $(DISASM)
-
-audit: inspect panic
->! $(NM) -u $(KERNEL) | grep .
->! $(NM) -u $(PANIC_KERNEL) | grep .
-
-iso: $(KERNEL)
->./tools/scripts/make_iso.sh
-
-run: iso
->./tools/scripts/run_qemu.sh
-
-test: run
-
-clean:
->rm -rf $(BUILD_DIR)
-
-distclean: clean
->rm -rf iso_root limine
-EOF
-
-head -5 Makefile
-make clean
-make build
-make panic
-make inspect
-make audit
-ls
-rm -f Makefile makefile
-nano Makefile
-make
-cat > Makefile <<'EOF'
-.RECIPEPREFIX := >
-SHELL := /usr/bin/env bash
-
-BUILD_DIR := build
-
-KERNEL := $(BUILD_DIR)/kernel.elf
-PANIC_KERNEL := $(BUILD_DIR)/kernel.panic.elf
-
-MAP := $(BUILD_DIR)/kernel.map
-PANIC_MAP := $(BUILD_DIR)/kernel.panic.map
-
-DISASM := $(BUILD_DIR)/kernel.disasm.txt
-SYMS := $(BUILD_DIR)/kernel.syms.txt
-
-ISO := $(BUILD_DIR)/mcsos.iso
-
-CC := clang
-LD := ld.lld
-OBJDUMP := objdump
-READELF := readelf
-NM := nm
-
-COMMON_CFLAGS := \
---target=x86_64-unknown-none-elf \
--std=c17 \
--ffreestanding \
--fno-builtin \
--fno-stack-protector \
--fno-stack-check \
--fno-pic \
--fno-pie \
--fno-lto \
--m64 \
--march=x86-64 \
--mabi=sysv \
--mno-red-zone \
--mno-mmx \
--mno-sse \
--mno-sse2 \
--mcmodel=kernel \
--Wall \
--Wextra \
--Werror \
--Ikernel/arch/x86_64/include \
--Ikernel/include
-
-CFLAGS := $(COMMON_CFLAGS)
-PANIC_CFLAGS := $(COMMON_CFLAGS) -DMCSOS_M3_TRIGGER_PANIC=1
-
-LDFLAGS := \
--nostdlib \
--static \
--z max-page-size=0x1000 \
--T linker.ld
-
-SRC_C := $(shell find kernel -name '*.c' | LC_ALL=C sort)
-
 OBJ := $(patsubst %.c,$(BUILD_DIR)/normal/%.o,$(SRC_C))
 PANIC_OBJ := $(patsubst %.c,$(BUILD_DIR)/panic/%.o,$(SRC_C))
 
@@ -1998,3 +1663,338 @@ make run-qemu-smoke 2>&1
 git add Makefile
 git commit -m "m7: fix QEMU log filename to m7_qemu.log"
 git log --oneline -5
+uname -a
+cat /etc/os-release
+clang --version || true
+gcc --version || true
+ld.lld --version || true
+ld --version | head -n 1 || true
+make --version | head -n 1
+qemu-system-x86_64 --version || true
+gdb --version | head -n 1 || true
+readelf --version | head -n 1
+objdump --version | head -n 1
+nm --version | head -n 1
+git --version
+git status --short
+make m6-all || true
+make m7-all || true
+find build -maxdepth 3 -type f \( -name '*.log' -o -name '*.map' -o -name '*.txt' \) | sort | tail -n 50
+git init
+git add .
+git commit -m "M8: initial commit"
+git status --short
+git switch -c praktikum-m8-kernel-heap
+mkdir -p include/mcsos kernel/mm tests scripts build/m8
+git branch --show-current
+find include kernel tests scripts -maxdepth 3 -type d | sort
+nano include/mcsos/kmem.h
+$EDITOR include/mcsos/kmem.h
+nano kernel/mm/kmem.c
+nano tests/test_kmem.c
+Makefile
+cat include/mcsos/kmem.h | head -5
+cat kernel/mm/kmem.c | head -5
+cat tests/test_kmem.c | head -5
+pwd
+ls ~/mcsos/ 2>/dev/null || echo "mcsos kosong atau tidak ada"
+wc -l include/mcsos/kmem.h kernel/mm/kmem.c tests/test_kmem.c
+cat Makefile | head -20
+cat include/mcsos/kmem.h
+echo "=== kmem.c ==="
+cat kernel/mm/kmem.c
+echo "=== test_kmem.c ==="
+cat tests/test_kmem.c
+nano CC ?= clang
+CFLAGS_COMMON := -std=c17 -Wall -Wextra -Werror -Iinclude
+CFLAGS_KERNEL := $(CFLAGS_COMMON) -ffreestanding -fno-builtin -fno-stack-protector -mno-red-zone
+BUILD_DIR := build/m8
+.PHONY: m8-clean m8-kmem-host-test m8-kmem-freestanding m8-audit m8-all
+m8-clean:
+	$(RM) -r $(BUILD_DIR)
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+m8-kmem-freestanding: | $(BUILD_DIR)
+	$(CC) $(CFLAGS_KERNEL) -c kernel/mm/kmem.c -o $(BUILD_DIR)/kmem.freestanding.o
+m8-kmem-host-test: | $(BUILD_DIR)
+	$(CC) $(CFLAGS_COMMON) tests/test_kmem.c kernel/mm/kmem.c -o $(BUILD_DIR)/test_kmem
+	./$(BUILD_DIR)/test_kmem | tee $(BUILD_DIR)/test_kmem.log
+m8-audit: m8-kmem-freestanding
+	nm -u $(BUILD_DIR)/kmem.freestanding.o | tee $(BUILD_DIR)/nm_u.txt
+	test ! -s $(BUILD_DIR)/nm_u.txt
+	readelf -h $(BUILD_DIR)/kmem.freestanding.o > $(BUILD_DIR)/readelf_h.txt
+	objdump -dr $(BUILD_DIR)/kmem.freestanding.o > $(BUILD_DIR)/kmem.objdump.txt
+m8-all: m8-kmem-host-test m8-audit
+nano Makefile
+nano scripts/check_m8_kmem.sh
+chmod +x scripts/check_m8_kmem.sh
+make m8-kmem-host-test
+mkdir -p build/m8
+clang -std=c17 -Wall -Wextra -Werror -Iinclude   tests/test_kmem.c kernel/mm/kmem.c -o build/m8/test_kmem
+./build/m8/test_kmem | tee build/m8/test_kmem.log
+make m8-audit
+mkdir -p build/m8
+clang -std=c17 -Wall -Wextra -Werror -ffreestanding -fno-builtin   -Iinclude -c kernel/mm/kmem.c -o build/m8/kmem.freestanding.o
+nm -u build/m8/kmem.freestanding.o | tee build/m8/nm_u.txt
+readelf -h build/m8/kmem.freestanding.o | tee build/m8/readelf_h.txt
+objdump -dr build/m8/kmem.freestanding.o > build/m8/kmem.objdump.txt
+test ! -s build/m8/nm_u.txt
+git add include/mcsos/kmem.h kernel/mm/kmem.c tests/test_kmem.c         Makefile scripts/check_m8_kmem.sh         build/m8/test_kmem.log build/m8/nm_u.txt build/m8/readelf_h.txt
+git commit -m "M8: add early kernel heap allocator (host test PASS, freestanding audit PASS)"
+git log --oneline -3
+bash scripts/check_m8_kmem.sh
+nano kernel/main.c
+# Lihat dulu struktur kernel yang ada
+ls kernel/
+cat kernel/mm/ 2>/dev/null || ls kernel/mm/
+cat kernel/main.c
+ls kernel/mm/
+find kernel include -name "*.h" | sort
+nano kernel/main.c
+cat > kernel/main.c << 'EOF'
+#include "mcsos/kmem.h"
+
+/* Logging minimal freestanding — ganti dengan serial logger kernel jika ada */
+static void klog(const char *msg) {
+    (void)msg;
+    /* TODO: serial_puts(msg); */
+}
+
+/* Arena heap statis untuk early kernel */
+static unsigned char early_heap[4096u * 64u]
+    __attribute__((aligned(16)));
+
+static void heap_init_early(void) {
+    int ret = kmem_init(early_heap, sizeof(early_heap));
+    if (ret != 0) {
+        klog("[PANIC] kmem_init failed\n");
+        while (1) {} /* halt */
+    }
+    klog("[M8] heap initialized\n");
+
+    kmem_stats_t st;
+    kmem_get_stats(&st);
+    (void)st;
+    /* serial_printf("[M8] heap total=%zu free=%zu blocks=%zu\n",
+                     st.total_bytes, st.free_bytes, st.free_count); */
+}
+
+void kernel_main(void) {
+    /* TODO: pmm_init() dari M6 */
+    /* TODO: vmm_init() dari M7 */
+    heap_init_early();
+
+    /* Smoke test alokasi */
+    void *p = kmem_alloc(64);
+    if (p != (void *)0) {
+        klog("[M8] kmem_alloc smoke test PASS\n");
+        kmem_free_checked(p);
+    } else {
+        klog("[M8] kmem_alloc smoke test FAIL\n");
+    }
+
+    while (1) {}
+}
+EOF
+
+make m8-kmem-freestanding 2>&1
+# Kompilasi main.c sekalian untuk cek syntax:
+cc -std=c17 -Wall -Wextra -Werror -Iinclude    -ffreestanding -fno-builtin -c    kernel/main.c -o build/m8/main.o && echo "main.c OK"
+git add kernel/main.c
+git commit -m "M8: integrate early heap into kernel_main"
+# Jalankan full check sekali lagi untuk bukti final
+make m8-all 2>&1 | tee build/m8/final_build.log
+bash scripts/check_m8_kmem.sh
+# Ringkasan readiness gate
+echo "=== M8 Readiness Gates ==="
+echo "G0 freestanding compile : $(test -f build/m8/kmem.freestanding.o && echo PASS || echo FAIL)"
+echo "G1 host unit test       : $(grep -q PASS build/m8/test_kmem.log && echo PASS || echo FAIL)"
+echo "G2 nm -u kosong         : $(test ! -s build/m8/nm_u.txt && echo PASS || echo FAIL)"
+echo "G3 ELF64 x86-64         : $(grep -q X86-64 build/m8/readelf_h.txt && echo PASS || echo FAIL)"
+echo "G6 git commit           : $(git log --oneline -1)"
+cat kernel/main.c
+make              # build kernel image
+make run 2>&1 | tee build/m8/qemu_m8.log
+# 1. Cek nama target QEMU yang tersedia
+grep -n "^[a-zA-Z].*:" Makefile | head -30
+# 2. Buat ulang folder build/m8 dulu
+mkdir -p build/m8
+# 3. Cek apakah QEMU tersedia
+qemu-system-x86_64 --version 2>/dev/null || echo "QEMU tidak ditemukan"
+# 4. Lihat isi Makefile bagian run/qemu
+grep -n -i "qemu\|run\|iso\|cdrom" Makefile | head -20
+# Cek struktur repo secara keseluruhan
+ls -la
+# Cari file ISO atau kernel ELF yang mungkin sudah dibuat di modul sebelumnya
+find . -name "*.iso" -o -name "*.elf" -o -name "kernel.bin" 2>/dev/null | grep -v ".git"
+# Cek apakah ada Makefile lain atau build system dari M2-M7
+find . -name "Makefile" -o -name "GNUmakefile" 2>/dev/null | grep -v ".git"
+# Cek isi direktori build (selain build/m8)
+ls -la build/ 2>/dev/null || echo "folder build tidak ada selain build/m8"
+# Cek target di Makefile mcsos
+grep -n "^[a-zA-Z].*:" mcsos/Makefile | head -30
+# Cek target di Makefile src/mcsos
+grep -n "^[a-zA-Z].*:" src/mcsos/Makefile | head -30
+# Cek apakah ISO bisa langsung dijalankan
+ls -lh mcsos/build/mcsos.iso src/mcsos/build/mcsos.iso 2>/dev/null
+# Lihat isi lengkap target run-qemu-smoke di mcsos/Makefile
+sed -n '46,60p' mcsos/Makefile
+# Cek apakah kmem.h dan kmem.c sudah ada di mcsos/
+find mcsos -name "kmem.*" 2>/dev/null
+ls mcsos/include/ mcsos/src/ 2>/dev/null
+# Langkah 1: Copy kmem ke mcsos
+cp include/mcsos/kmem.h mcsos/include/kmem.h
+cp kernel/mm/kmem.c mcsos/src/kmem.c
+# Langkah 2: Lihat isi kernel.c untuk tahu di mana harus menambahkan heap bootstrap
+cat mcsos/src/kernel.c
+# Langkah 3: Tambahkan integrasi M8 ke kernel.c
+cat >> mcsos/src/kernel.c << 'PATCH'
+
+/* ===== M8: Early Kernel Heap ===== */
+#include "kmem.h"
+
+#define M8_BOOT_HEAP_SIZE (64u * 1024u)
+static unsigned char m8_boot_heap[M8_BOOT_HEAP_SIZE] __attribute__((aligned(4096)));
+
+static void m8_heap_bootstrap(void) {
+    int rc = kmem_init(m8_boot_heap, sizeof(m8_boot_heap));
+    if (rc != 0) {
+        panic("M8: kmem_init failed");
+    }
+    serial_write("[m8] kmem_init OK\n");
+
+    void *probe = kmem_alloc(128);
+    if (probe == 0) {
+        panic("M8: kmem_alloc probe failed");
+    }
+    serial_write("[m8] kmem_alloc probe OK\n");
+
+    if (kmem_free_checked(probe) != 0) {
+        panic("M8: kmem_free_checked probe failed");
+    }
+    serial_write("[m8] kmem_free_checked probe OK\n");
+
+    kmem_stats_t st;
+    kmem_get_stats(&st);
+    serial_write("[m8] kmem initialized total=");
+    serial_write_u64_hex((uint64_t)st.total_bytes);
+    serial_write(" free=");
+    serial_write_u64_hex((uint64_t)st.free_bytes);
+    serial_write(" largest=");
+    serial_write_u64_hex((uint64_t)st.largest_free);
+    serial_write(" blocks=");
+    serial_write_u64_hex((uint64_t)st.block_count);
+    serial_write("\n");
+}
+PATCH
+
+sed -i 's/serial_write("\[m7\] kernel_main done\\n");/serial_write("[m7] kernel_main done\\n");\n    m8_heap_bootstrap();\n    serial_write("[m8] checkpoint reached\\n");/' mcsos/src/kernel.c
+# Pastikan semua bagian ada
+grep -n "m8\|kmem\|heap" mcsos/src/kernel.c
+# Langkah 4: Tambahkan kmem.o ke KERNEL_OBJS di Makefile mcsos
+sed -i 's/KERNEL_OBJS :=\(.*\)/KERNEL_OBJS :=\1 build\/kmem.o/' mcsos/Makefile
+# Verifikasi
+grep "KERNEL_OBJS" mcsos/Makefile
+# Langkah 5: Build ulang ISO
+cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
+# Kembali ke root dulu
+cd ~
+# Fix 1: Ganti include di kmem.h agar pakai types.h mcsos, bukan stdint.h standar
+# Lihat dulu isi kmem.h yang sudah di-copy
+cat mcsos/include/kmem.h
+# Fix 2: Lihat baris 108-120 kernel.c untuk pastikan posisi yang benar
+sed -n '105,125p' mcsos/src/kernel.c
+# Fix kmem.h: ganti stdint.h dan stddef.h dengan types.h milik mcsos
+sed -i 's/#include <stddef.h>//' mcsos/include/kmem.h
+sed -i 's/#include <stdint.h>/#include "types.h"/' mcsos/include/kmem.h
+# Verifikasi
+head -10 mcsos/include/kmem.h
+# Fix urutan fungsi: pindahkan deklarasi m8_heap_bootstrap ke atas kernel_main
+# Tambahkan forward declaration sebelum kernel_main
+sed -i 's/void kernel_main(void)/static void m8_heap_bootstrap(void);\n\nvoid kernel_main(void)/' mcsos/src/kernel.c
+# Verifikasi baris sekitar kernel_main
+grep -n "m8_heap_bootstrap\|kernel_main" mcsos/src/kernel.c
+# Build ulang
+cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
+cd ~
+# Fix include path di kmem.c yang sudah di-copy ke mcsos
+sed -i 's|#include "mcsos/kmem.h"|#include "kmem.h"|' mcsos/src/kmem.c
+# Verifikasi
+head -3 mcsos/src/kmem.c
+# Build ulang
+cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
+cd ~
+cat mcsos/include/types.h
+# Cek apakah SIZE_MAX juga ada
+grep -n "uintptr\|size_t\|SIZE_MAX" mcsos/include/types.h
+# Tambahkan uintptr_t dan size_t ke types.h jika belum ada
+cat >> mcsos/include/types.h << 'EOF'
+
+/* M8 additions */
+#ifndef _UINTPTR_T_DEFINED
+typedef unsigned long uintptr_t;
+#define _UINTPTR_T_DEFINED
+#endif
+
+#ifndef _SIZE_T_DEFINED
+typedef unsigned long size_t;
+#define _SIZE_T_DEFINED
+#endif
+
+#ifndef SIZE_MAX
+#define SIZE_MAX (~(size_t)0)
+#endif
+EOF
+
+# Verifikasi
+tail -15 mcsos/include/types.h
+# Build ulang
+cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
+cd ~
+# Tambahkan UINTPTR_MAX sebelum #endif penutup types.h
+sed -i 's|#ifndef SIZE_MAX|#ifndef UINTPTR_MAX\n#define UINTPTR_MAX (~(uintptr_t)0)\n#endif\n\n#ifndef SIZE_MAX|' mcsos/include/types.h
+# Verifikasi
+grep -n "UINTPTR_MAX\|SIZE_MAX" mcsos/include/types.h
+# Build ulang
+cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
+cd ~/mcsos
+mkdir -p ../build/m8
+make run-qemu-smoke 2>&1 | tee ../build/m8/qemu_m8.log
+# Lihat isi log
+cat ../build/m8/qemu_m8.log
+cd ~
+# Salin log QEMU ke lokasi yang benar (saat ini tersimpan di mcsos/build/m7_qemu.log juga)
+cp mcsos/build/m7_qemu.log build/m8/qemu_m8.log
+# Simpan git diff sebagai bukti lampiran laporan
+git diff HEAD > build/m8/git_diff.patch
+# Jalankan preflight check sekali lagi sebagai bukti final
+bash scripts/check_m8_kmem.sh
+# Commit final sesuai panduan bagian 22
+git add include/mcsos/kmem.h kernel/mm/kmem.c tests/test_kmem.c
+git add scripts/check_m8_kmem.sh Makefile
+git add mcsos/src/kmem.c mcsos/src/kernel.c mcsos/include/kmem.h mcsos/include/types.h mcsos/Makefile
+git add build/m8/test_kmem.log build/m8/nm_u.txt build/m8/readelf_h.txt build/m8/qemu_m8.log || true
+git commit -m "M8: add early kernel heap allocator and QEMU integration"
+# Verifikasi semua gate
+echo "=== M8 Readiness Gates ==="
+echo "G0 freestanding compile : $(test -f build/m8/kmem.freestanding.o && echo PASS || echo FAIL)"
+echo "G1 host unit test       : $(grep -q PASS build/m8/test_kmem.log && echo PASS || echo FAIL)"
+echo "G2 nm -u kosong         : $(test ! -s build/m8/nm_u.txt && echo PASS || echo FAIL)"
+echo "G3 ELF64 x86-64         : $(grep -q X86-64 build/m8/readelf_h.txt && echo PASS || echo FAIL)"
+echo "G4 QEMU log             : $(grep -q 'kmem initialized' build/m8/qemu_m8.log && echo PASS || echo FAIL)"
+echo "G5 laporan              : PERLU DITULIS"
+echo "G6 git commit           : $(git log --oneline -1)"
+# Commit perubahan mcsos sebagai submodule secara terpisah
+cd mcsos
+git add src/kmem.c src/kernel.c include/kmem.h include/types.h Makefile
+git commit -m "M8: integrate kmem allocator into mcsos kernel"
+cd ~
+# Update pointer submodule di repo utama
+git add mcsos
+git commit -m "M8: update mcsos submodule pointer to include heap integration"
+git log --oneline -3
+uname -a
+cat /etc/os-release | head -5
+qemu-system-x86_64 --version | head -1
+gdb --version 2>/dev/null | head -1 || echo "tidak ada"
+git log --oneline | grep -i "m8"

@@ -1,0 +1,36 @@
+== git ==
+/root
+6a90dd3
+ M .bash_history
+ m mcsos
+ ? src/mcsos
+?? ?=
+?? build/m8/git_diff.patch
+?? build/m8/kmem.freestanding.o
+?? build/m8/kmem.objdump.txt
+?? build/m8/test_kmem
+?? evidence/
+
+== tools ==
+Ubuntu clang version 18.1.3 (1ubuntu1)
+Target: x86_64-pc-linux-gnu
+Thread model: posix
+InstalledDir: /usr/bin
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Ubuntu LLD 18.1.3 (compatible with GNU linkers)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+GNU Make 4.3
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.16)
+Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+
+== previous artifacts ==
+build/m8/git_diff.patch
+build/m8/kmem.freestanding.o
+build/m8/kmem.objdump.txt
+build/m8/nm_u.txt
+build/m8/qemu_m8.log
+build/m8/readelf_h.txt
+build/m8/test_kmem
+build/m8/test_kmem.log
+evidence/m9/preflight_m9.log

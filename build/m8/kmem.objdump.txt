@@ -1,0 +1,793 @@
+
+build/m8/kmem.freestanding.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <kmem_init>:
+   0:	55                   	push   %rbp
+   1:	48 89 e5             	mov    %rsp,%rbp
+   4:	48 83 ec 30          	sub    $0x30,%rsp
+   8:	48 89 7d f0          	mov    %rdi,-0x10(%rbp)
+   c:	48 89 75 e8          	mov    %rsi,-0x18(%rbp)
+  10:	48 83 7d f0 00       	cmpq   $0x0,-0x10(%rbp)
+  15:	0f 84 0b 00 00 00    	je     26 <kmem_init+0x26>
+  1b:	48 83 7d e8 50       	cmpq   $0x50,-0x18(%rbp)
+  20:	0f 83 0c 00 00 00    	jae    32 <kmem_init+0x32>
+  26:	c7 45 fc ff ff ff ff 	movl   $0xffffffff,-0x4(%rbp)
+  2d:	e9 2d 01 00 00       	jmp    15f <kmem_init+0x15f>
+  32:	48 8b 7d f0          	mov    -0x10(%rbp),%rdi
+  36:	be 10 00 00 00       	mov    $0x10,%esi
+  3b:	e8 30 01 00 00       	call   170 <kmem_align_up_ptr>
+  40:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+  44:	48 83 7d e0 00       	cmpq   $0x0,-0x20(%rbp)
+  49:	0f 84 11 00 00 00    	je     60 <kmem_init+0x60>
+  4f:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+  53:	48 8b 4d f0          	mov    -0x10(%rbp),%rcx
+  57:	48 39 c8             	cmp    %rcx,%rax
+  5a:	0f 83 0c 00 00 00    	jae    6c <kmem_init+0x6c>
+  60:	c7 45 fc fe ff ff ff 	movl   $0xfffffffe,-0x4(%rbp)
+  67:	e9 f3 00 00 00       	jmp    15f <kmem_init+0x15f>
+  6c:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+  70:	48 8b 4d f0          	mov    -0x10(%rbp),%rcx
+  74:	48 29 c8             	sub    %rcx,%rax
+  77:	48 89 45 d8          	mov    %rax,-0x28(%rbp)
+  7b:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+  7f:	48 8b 4d d8          	mov    -0x28(%rbp),%rcx
+  83:	48 83 c1 30          	add    $0x30,%rcx
+  87:	48 83 c1 20          	add    $0x20,%rcx
+  8b:	48 39 c8             	cmp    %rcx,%rax
+  8e:	0f 87 0c 00 00 00    	ja     a0 <kmem_init+0xa0>
+  94:	c7 45 fc fd ff ff ff 	movl   $0xfffffffd,-0x4(%rbp)
+  9b:	e9 bf 00 00 00       	jmp    15f <kmem_init+0x15f>
+  a0:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+  a4:	48 2b 45 d8          	sub    -0x28(%rbp),%rax
+  a8:	48 89 45 d0          	mov    %rax,-0x30(%rbp)
+  ac:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+  b0:	48 83 e0 f0          	and    $0xfffffffffffffff0,%rax
+  b4:	48 89 45 d0          	mov    %rax,-0x30(%rbp)
+  b8:	48 83 7d d0 50       	cmpq   $0x50,-0x30(%rbp)
+  bd:	0f 87 0c 00 00 00    	ja     cf <kmem_init+0xcf>
+  c3:	c7 45 fc fc ff ff ff 	movl   $0xfffffffc,-0x4(%rbp)
+  ca:	e9 90 00 00 00       	jmp    15f <kmem_init+0x15f>
+  cf:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+  d3:	48 89 05 00 00 00 00 	mov    %rax,0x0(%rip)        # da <kmem_init+0xda>
+			d6: R_X86_64_PC32	.bss-0x4
+  da:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # e1 <kmem_init+0xe1>
+			dd: R_X86_64_PC32	.bss-0x4
+  e1:	48 03 45 d0          	add    -0x30(%rbp),%rax
+  e5:	48 89 05 00 00 00 00 	mov    %rax,0x0(%rip)        # ec <kmem_init+0xec>
+			e8: R_X86_64_PC32	.bss+0x4
+  ec:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # f3 <kmem_init+0xf3>
+			ef: R_X86_64_PC32	.bss-0x4
+  f3:	48 89 05 00 00 00 00 	mov    %rax,0x0(%rip)        # fa <kmem_init+0xfa>
+			f6: R_X86_64_PC32	.bss+0xc
+  fa:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 101 <kmem_init+0x101>
+			fd: R_X86_64_PC32	.bss+0xc
+ 101:	48 b9 41 45 48 53 4f 	movabs $0x4d43534f53484541,%rcx
+ 108:	53 43 4d 
+ 10b:	48 89 08             	mov    %rcx,(%rax)
+ 10e:	48 8b 4d d0          	mov    -0x30(%rbp),%rcx
+ 112:	48 83 e9 30          	sub    $0x30,%rcx
+ 116:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 11d <kmem_init+0x11d>
+			119: R_X86_64_PC32	.bss+0xc
+ 11d:	48 89 48 08          	mov    %rcx,0x8(%rax)
+ 121:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 128 <kmem_init+0x128>
+			124: R_X86_64_PC32	.bss+0xc
+ 128:	c7 40 10 01 00 00 00 	movl   $0x1,0x10(%rax)
+ 12f:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 136 <kmem_init+0x136>
+			132: R_X86_64_PC32	.bss+0xc
+ 136:	48 c7 40 20 00 00 00 	movq   $0x0,0x20(%rax)
+ 13d:	00 
+ 13e:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 145 <kmem_init+0x145>
+			141: R_X86_64_PC32	.bss+0xc
+ 145:	48 c7 40 28 00 00 00 	movq   $0x0,0x28(%rax)
+ 14c:	00 
+ 14d:	c7 05 00 00 00 00 01 	movl   $0x1,0x0(%rip)        # 157 <kmem_init+0x157>
+ 154:	00 00 00 
+			14f: R_X86_64_PC32	.bss+0x10
+ 157:	e8 00 00 00 00       	call   15c <kmem_init+0x15c>
+			158: R_X86_64_PLT32	kmem_validate-0x4
+ 15c:	89 45 fc             	mov    %eax,-0x4(%rbp)
+ 15f:	8b 45 fc             	mov    -0x4(%rbp),%eax
+ 162:	48 83 c4 30          	add    $0x30,%rsp
+ 166:	5d                   	pop    %rbp
+ 167:	c3                   	ret
+ 168:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+ 16f:	00 
+
+0000000000000170 <kmem_align_up_ptr>:
+ 170:	55                   	push   %rbp
+ 171:	48 89 e5             	mov    %rsp,%rbp
+ 174:	48 89 7d f0          	mov    %rdi,-0x10(%rbp)
+ 178:	48 89 75 e8          	mov    %rsi,-0x18(%rbp)
+ 17c:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 180:	48 83 e8 01          	sub    $0x1,%rax
+ 184:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+ 188:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 18c:	48 23 45 e0          	and    -0x20(%rbp),%rax
+ 190:	48 83 f8 00          	cmp    $0x0,%rax
+ 194:	0f 84 0d 00 00 00    	je     1a7 <kmem_align_up_ptr+0x37>
+ 19a:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
+ 1a1:	00 
+ 1a2:	e9 3c 00 00 00       	jmp    1e3 <kmem_align_up_ptr+0x73>
+ 1a7:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ 1ab:	48 c7 c1 ff ff ff ff 	mov    $0xffffffffffffffff,%rcx
+ 1b2:	48 2b 4d e0          	sub    -0x20(%rbp),%rcx
+ 1b6:	48 39 c8             	cmp    %rcx,%rax
+ 1b9:	0f 86 0d 00 00 00    	jbe    1cc <kmem_align_up_ptr+0x5c>
+ 1bf:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
+ 1c6:	00 
+ 1c7:	e9 17 00 00 00       	jmp    1e3 <kmem_align_up_ptr+0x73>
+ 1cc:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ 1d0:	48 03 45 e0          	add    -0x20(%rbp),%rax
+ 1d4:	48 8b 4d e0          	mov    -0x20(%rbp),%rcx
+ 1d8:	48 83 f1 ff          	xor    $0xffffffffffffffff,%rcx
+ 1dc:	48 21 c8             	and    %rcx,%rax
+ 1df:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
+ 1e3:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 1e7:	5d                   	pop    %rbp
+ 1e8:	c3                   	ret
+ 1e9:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+
+00000000000001f0 <kmem_validate>:
+ 1f0:	55                   	push   %rbp
+ 1f1:	48 89 e5             	mov    %rsp,%rbp
+ 1f4:	48 83 ec 40          	sub    $0x40,%rsp
+ 1f8:	83 3d 00 00 00 00 00 	cmpl   $0x0,0x0(%rip)        # 1ff <kmem_validate+0xf>
+			1fa: R_X86_64_PC32	.bss+0x13
+ 1ff:	0f 84 30 00 00 00    	je     235 <kmem_validate+0x45>
+ 205:	48 83 3d 00 00 00 00 	cmpq   $0x0,0x0(%rip)        # 20d <kmem_validate+0x1d>
+ 20c:	00 
+			208: R_X86_64_PC32	.bss-0x5
+ 20d:	0f 84 22 00 00 00    	je     235 <kmem_validate+0x45>
+ 213:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 21a <kmem_validate+0x2a>
+			216: R_X86_64_PC32	.bss+0x4
+ 21a:	48 3b 05 00 00 00 00 	cmp    0x0(%rip),%rax        # 221 <kmem_validate+0x31>
+			21d: R_X86_64_PC32	.bss-0x4
+ 221:	0f 86 0e 00 00 00    	jbe    235 <kmem_validate+0x45>
+ 227:	48 83 3d 00 00 00 00 	cmpq   $0x0,0x0(%rip)        # 22f <kmem_validate+0x3f>
+ 22e:	00 
+			22a: R_X86_64_PC32	.bss+0xb
+ 22f:	0f 85 0c 00 00 00    	jne    241 <kmem_validate+0x51>
+ 235:	c7 45 fc ff ff ff ff 	movl   $0xffffffff,-0x4(%rbp)
+ 23c:	e9 b4 01 00 00       	jmp    3f5 <kmem_validate+0x205>
+ 241:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 248 <kmem_validate+0x58>
+			244: R_X86_64_PC32	.bss+0xc
+ 248:	48 3b 05 00 00 00 00 	cmp    0x0(%rip),%rax        # 24f <kmem_validate+0x5f>
+			24b: R_X86_64_PC32	.bss-0x4
+ 24f:	0f 84 0c 00 00 00    	je     261 <kmem_validate+0x71>
+ 255:	c7 45 fc fe ff ff ff 	movl   $0xfffffffe,-0x4(%rbp)
+ 25c:	e9 94 01 00 00       	jmp    3f5 <kmem_validate+0x205>
+ 261:	48 c7 45 f0 00 00 00 	movq   $0x0,-0x10(%rbp)
+ 268:	00 
+ 269:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 270 <kmem_validate+0x80>
+			26c: R_X86_64_PC32	.bss-0x4
+ 270:	48 89 45 e8          	mov    %rax,-0x18(%rbp)
+ 274:	48 c7 45 e0 00 00 00 	movq   $0x0,-0x20(%rbp)
+ 27b:	00 
+ 27c:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 283 <kmem_validate+0x93>
+			27f: R_X86_64_PC32	.bss+0xc
+ 283:	48 89 45 d8          	mov    %rax,-0x28(%rbp)
+ 287:	48 83 7d d8 00       	cmpq   $0x0,-0x28(%rbp)
+ 28c:	0f 84 5c 01 00 00    	je     3ee <kmem_validate+0x1fe>
+ 292:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 296:	48 83 c0 01          	add    $0x1,%rax
+ 29a:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+ 29e:	48 3d 00 00 10 00    	cmp    $0x100000,%rax
+ 2a4:	0f 86 0c 00 00 00    	jbe    2b6 <kmem_validate+0xc6>
+ 2aa:	c7 45 fc fd ff ff ff 	movl   $0xfffffffd,-0x4(%rbp)
+ 2b1:	e9 3f 01 00 00       	jmp    3f5 <kmem_validate+0x205>
+ 2b6:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+ 2ba:	48 3b 45 e8          	cmp    -0x18(%rbp),%rax
+ 2be:	0f 84 0c 00 00 00    	je     2d0 <kmem_validate+0xe0>
+ 2c4:	c7 45 fc fc ff ff ff 	movl   $0xfffffffc,-0x4(%rbp)
+ 2cb:	e9 25 01 00 00       	jmp    3f5 <kmem_validate+0x205>
+ 2d0:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+ 2d4:	48 3b 05 00 00 00 00 	cmp    0x0(%rip),%rax        # 2db <kmem_validate+0xeb>
+			2d7: R_X86_64_PC32	.bss-0x4
+ 2db:	0f 82 15 00 00 00    	jb     2f6 <kmem_validate+0x106>
+ 2e1:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+ 2e5:	48 83 c0 30          	add    $0x30,%rax
+ 2e9:	48 3b 05 00 00 00 00 	cmp    0x0(%rip),%rax        # 2f0 <kmem_validate+0x100>
+			2ec: R_X86_64_PC32	.bss+0x4
+ 2f0:	0f 86 0c 00 00 00    	jbe    302 <kmem_validate+0x112>
+ 2f6:	c7 45 fc fb ff ff ff 	movl   $0xfffffffb,-0x4(%rbp)
+ 2fd:	e9 f3 00 00 00       	jmp    3f5 <kmem_validate+0x205>
+ 302:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+ 306:	48 b9 41 45 48 53 4f 	movabs $0x4d43534f53484541,%rcx
+ 30d:	53 43 4d 
+ 310:	48 39 08             	cmp    %rcx,(%rax)
+ 313:	0f 84 0c 00 00 00    	je     325 <kmem_validate+0x135>
+ 319:	c7 45 fc fa ff ff ff 	movl   $0xfffffffa,-0x4(%rbp)
+ 320:	e9 d0 00 00 00       	jmp    3f5 <kmem_validate+0x205>
+ 325:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+ 329:	48 8b 40 20          	mov    0x20(%rax),%rax
+ 32d:	48 3b 45 f0          	cmp    -0x10(%rbp),%rax
+ 331:	0f 84 0c 00 00 00    	je     343 <kmem_validate+0x153>
+ 337:	c7 45 fc f9 ff ff ff 	movl   $0xfffffff9,-0x4(%rbp)
+ 33e:	e9 b2 00 00 00       	jmp    3f5 <kmem_validate+0x205>
+ 343:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+ 347:	48 8b 40 08          	mov    0x8(%rax),%rax
+ 34b:	48 89 45 d0          	mov    %rax,-0x30(%rbp)
+ 34f:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 356 <kmem_validate+0x166>
+			352: R_X86_64_PC32	.bss+0x4
+ 356:	48 89 45 c8          	mov    %rax,-0x38(%rbp)
+ 35a:	48 8b 7d d8          	mov    -0x28(%rbp),%rdi
+ 35e:	e8 cd 03 00 00       	call   730 <kmem_payload>
+ 363:	48 8b 4d c8          	mov    -0x38(%rbp),%rcx
+ 367:	48 89 c2             	mov    %rax,%rdx
+ 36a:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+ 36e:	48 29 d1             	sub    %rdx,%rcx
+ 371:	48 39 c8             	cmp    %rcx,%rax
+ 374:	0f 86 0c 00 00 00    	jbe    386 <kmem_validate+0x196>
+ 37a:	c7 45 fc f8 ff ff ff 	movl   $0xfffffff8,-0x4(%rbp)
+ 381:	e9 6f 00 00 00       	jmp    3f5 <kmem_validate+0x205>
+ 386:	48 8b 7d d8          	mov    -0x28(%rbp),%rdi
+ 38a:	e8 a1 03 00 00       	call   730 <kmem_payload>
+ 38f:	48 8b 4d d8          	mov    -0x28(%rbp),%rcx
+ 393:	48 03 41 08          	add    0x8(%rcx),%rax
+ 397:	48 89 45 e8          	mov    %rax,-0x18(%rbp)
+ 39b:	48 8b 7d e8          	mov    -0x18(%rbp),%rdi
+ 39f:	be 10 00 00 00       	mov    $0x10,%esi
+ 3a4:	e8 c7 fd ff ff       	call   170 <kmem_align_up_ptr>
+ 3a9:	48 89 45 e8          	mov    %rax,-0x18(%rbp)
+ 3ad:	48 83 7d e8 00       	cmpq   $0x0,-0x18(%rbp)
+ 3b2:	0f 84 11 00 00 00    	je     3c9 <kmem_validate+0x1d9>
+ 3b8:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 3bc:	48 3b 05 00 00 00 00 	cmp    0x0(%rip),%rax        # 3c3 <kmem_validate+0x1d3>
+			3bf: R_X86_64_PC32	.bss+0x4
+ 3c3:	0f 86 0c 00 00 00    	jbe    3d5 <kmem_validate+0x1e5>
+ 3c9:	c7 45 fc f7 ff ff ff 	movl   $0xfffffff7,-0x4(%rbp)
+ 3d0:	e9 20 00 00 00       	jmp    3f5 <kmem_validate+0x205>
+ 3d5:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+ 3d9:	48 89 45 f0          	mov    %rax,-0x10(%rbp)
+ 3dd:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+ 3e1:	48 8b 40 28          	mov    0x28(%rax),%rax
+ 3e5:	48 89 45 d8          	mov    %rax,-0x28(%rbp)
+ 3e9:	e9 99 fe ff ff       	jmp    287 <kmem_validate+0x97>
+ 3ee:	c7 45 fc 00 00 00 00 	movl   $0x0,-0x4(%rbp)
+ 3f5:	8b 45 fc             	mov    -0x4(%rbp),%eax
+ 3f8:	48 83 c4 40          	add    $0x40,%rsp
+ 3fc:	5d                   	pop    %rbp
+ 3fd:	c3                   	ret
+ 3fe:	66 90                	xchg   %ax,%ax
+
+0000000000000400 <kmem_alloc>:
+ 400:	55                   	push   %rbp
+ 401:	48 89 e5             	mov    %rsp,%rbp
+ 404:	48 83 ec 20          	sub    $0x20,%rsp
+ 408:	48 89 7d f0          	mov    %rdi,-0x10(%rbp)
+ 40c:	83 3d 00 00 00 00 00 	cmpl   $0x0,0x0(%rip)        # 413 <kmem_alloc+0x13>
+			40e: R_X86_64_PC32	.bss+0x13
+ 413:	0f 84 0b 00 00 00    	je     424 <kmem_alloc+0x24>
+ 419:	48 83 7d f0 00       	cmpq   $0x0,-0x10(%rbp)
+ 41e:	0f 85 0d 00 00 00    	jne    431 <kmem_alloc+0x31>
+ 424:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
+ 42b:	00 
+ 42c:	e9 cc 00 00 00       	jmp    4fd <kmem_alloc+0xfd>
+ 431:	48 8b 7d f0          	mov    -0x10(%rbp),%rdi
+ 435:	be 10 00 00 00       	mov    $0x10,%esi
+ 43a:	e8 d1 00 00 00       	call   510 <kmem_align_up_size>
+ 43f:	48 89 45 e8          	mov    %rax,-0x18(%rbp)
+ 443:	48 83 7d e8 00       	cmpq   $0x0,-0x18(%rbp)
+ 448:	0f 85 0d 00 00 00    	jne    45b <kmem_alloc+0x5b>
+ 44e:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
+ 455:	00 
+ 456:	e9 a2 00 00 00       	jmp    4fd <kmem_alloc+0xfd>
+ 45b:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 462 <kmem_alloc+0x62>
+			45e: R_X86_64_PC32	.bss+0xc
+ 462:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+ 466:	48 83 7d e0 00       	cmpq   $0x0,-0x20(%rbp)
+ 46b:	0f 84 84 00 00 00    	je     4f5 <kmem_alloc+0xf5>
+ 471:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 475:	48 b9 41 45 48 53 4f 	movabs $0x4d43534f53484541,%rcx
+ 47c:	53 43 4d 
+ 47f:	48 39 08             	cmp    %rcx,(%rax)
+ 482:	0f 84 0d 00 00 00    	je     495 <kmem_alloc+0x95>
+ 488:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
+ 48f:	00 
+ 490:	e9 68 00 00 00       	jmp    4fd <kmem_alloc+0xfd>
+ 495:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 499:	83 78 10 00          	cmpl   $0x0,0x10(%rax)
+ 49d:	0f 84 3c 00 00 00    	je     4df <kmem_alloc+0xdf>
+ 4a3:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 4a7:	48 8b 40 08          	mov    0x8(%rax),%rax
+ 4ab:	48 3b 45 e8          	cmp    -0x18(%rbp),%rax
+ 4af:	0f 82 2a 00 00 00    	jb     4df <kmem_alloc+0xdf>
+ 4b5:	48 8b 7d e0          	mov    -0x20(%rbp),%rdi
+ 4b9:	48 8b 75 e8          	mov    -0x18(%rbp),%rsi
+ 4bd:	e8 ee 00 00 00       	call   5b0 <kmem_split_if_useful>
+ 4c2:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 4c6:	c7 40 10 00 00 00 00 	movl   $0x0,0x10(%rax)
+ 4cd:	48 8b 7d e0          	mov    -0x20(%rbp),%rdi
+ 4d1:	e8 5a 02 00 00       	call   730 <kmem_payload>
+ 4d6:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
+ 4da:	e9 1e 00 00 00       	jmp    4fd <kmem_alloc+0xfd>
+ 4df:	e9 00 00 00 00       	jmp    4e4 <kmem_alloc+0xe4>
+ 4e4:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 4e8:	48 8b 40 28          	mov    0x28(%rax),%rax
+ 4ec:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+ 4f0:	e9 71 ff ff ff       	jmp    466 <kmem_alloc+0x66>
+ 4f5:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
+ 4fc:	00 
+ 4fd:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 501:	48 83 c4 20          	add    $0x20,%rsp
+ 505:	5d                   	pop    %rbp
+ 506:	c3                   	ret
+ 507:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+ 50e:	00 00 
+
+0000000000000510 <kmem_align_up_size>:
+ 510:	55                   	push   %rbp
+ 511:	48 89 e5             	mov    %rsp,%rbp
+ 514:	48 89 7d f0          	mov    %rdi,-0x10(%rbp)
+ 518:	48 89 75 e8          	mov    %rsi,-0x18(%rbp)
+ 51c:	48 83 7d e8 00       	cmpq   $0x0,-0x18(%rbp)
+ 521:	0f 85 0d 00 00 00    	jne    534 <kmem_align_up_size+0x24>
+ 527:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ 52b:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
+ 52f:	e9 67 00 00 00       	jmp    59b <kmem_align_up_size+0x8b>
+ 534:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 538:	48 83 e8 01          	sub    $0x1,%rax
+ 53c:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+ 540:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 544:	48 23 45 e0          	and    -0x20(%rbp),%rax
+ 548:	48 83 f8 00          	cmp    $0x0,%rax
+ 54c:	0f 84 0d 00 00 00    	je     55f <kmem_align_up_size+0x4f>
+ 552:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
+ 559:	00 
+ 55a:	e9 3c 00 00 00       	jmp    59b <kmem_align_up_size+0x8b>
+ 55f:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ 563:	48 c7 c1 ff ff ff ff 	mov    $0xffffffffffffffff,%rcx
+ 56a:	48 2b 4d e0          	sub    -0x20(%rbp),%rcx
+ 56e:	48 39 c8             	cmp    %rcx,%rax
+ 571:	0f 86 0d 00 00 00    	jbe    584 <kmem_align_up_size+0x74>
+ 577:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
+ 57e:	00 
+ 57f:	e9 17 00 00 00       	jmp    59b <kmem_align_up_size+0x8b>
+ 584:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ 588:	48 03 45 e0          	add    -0x20(%rbp),%rax
+ 58c:	48 8b 4d e0          	mov    -0x20(%rbp),%rcx
+ 590:	48 83 f1 ff          	xor    $0xffffffffffffffff,%rcx
+ 594:	48 21 c8             	and    %rcx,%rax
+ 597:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
+ 59b:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 59f:	5d                   	pop    %rbp
+ 5a0:	c3                   	ret
+ 5a1:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 5a8:	0f 1f 84 00 00 00 00 
+ 5af:	00 
+
+00000000000005b0 <kmem_split_if_useful>:
+ 5b0:	55                   	push   %rbp
+ 5b1:	48 89 e5             	mov    %rsp,%rbp
+ 5b4:	48 83 ec 40          	sub    $0x40,%rsp
+ 5b8:	48 89 7d f8          	mov    %rdi,-0x8(%rbp)
+ 5bc:	48 89 75 f0          	mov    %rsi,-0x10(%rbp)
+ 5c0:	bf 30 00 00 00       	mov    $0x30,%edi
+ 5c5:	be 10 00 00 00       	mov    $0x10,%esi
+ 5ca:	e8 41 ff ff ff       	call   510 <kmem_align_up_size>
+ 5cf:	48 89 45 e8          	mov    %rax,-0x18(%rbp)
+ 5d3:	48 83 7d e8 00       	cmpq   $0x0,-0x18(%rbp)
+ 5d8:	0f 85 05 00 00 00    	jne    5e3 <kmem_split_if_useful+0x33>
+ 5de:	e9 3f 01 00 00       	jmp    722 <kmem_split_if_useful+0x172>
+ 5e3:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 5e7:	48 8b 40 08          	mov    0x8(%rax),%rax
+ 5eb:	48 8b 4d f0          	mov    -0x10(%rbp),%rcx
+ 5ef:	48 03 4d e8          	add    -0x18(%rbp),%rcx
+ 5f3:	48 83 c1 20          	add    $0x20,%rcx
+ 5f7:	48 39 c8             	cmp    %rcx,%rax
+ 5fa:	0f 83 05 00 00 00    	jae    605 <kmem_split_if_useful+0x55>
+ 600:	e9 1d 01 00 00       	jmp    722 <kmem_split_if_useful+0x172>
+ 605:	48 8b 7d f8          	mov    -0x8(%rbp),%rdi
+ 609:	e8 22 01 00 00       	call   730 <kmem_payload>
+ 60e:	48 03 45 f0          	add    -0x10(%rbp),%rax
+ 612:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+ 616:	48 8b 7d e0          	mov    -0x20(%rbp),%rdi
+ 61a:	be 10 00 00 00       	mov    $0x10,%esi
+ 61f:	e8 4c fb ff ff       	call   170 <kmem_align_up_ptr>
+ 624:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+ 628:	48 83 7d e0 00       	cmpq   $0x0,-0x20(%rbp)
+ 62d:	0f 85 05 00 00 00    	jne    638 <kmem_split_if_useful+0x88>
+ 633:	e9 ea 00 00 00       	jmp    722 <kmem_split_if_useful+0x172>
+ 638:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 63c:	48 83 c0 30          	add    $0x30,%rax
+ 640:	48 3b 05 00 00 00 00 	cmp    0x0(%rip),%rax        # 647 <kmem_split_if_useful+0x97>
+			643: R_X86_64_PC32	.bss+0x4
+ 647:	0f 82 05 00 00 00    	jb     652 <kmem_split_if_useful+0xa2>
+ 64d:	e9 d0 00 00 00       	jmp    722 <kmem_split_if_useful+0x172>
+ 652:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 656:	48 89 45 c8          	mov    %rax,-0x38(%rbp)
+ 65a:	48 8b 7d f8          	mov    -0x8(%rbp),%rdi
+ 65e:	e8 cd 00 00 00       	call   730 <kmem_payload>
+ 663:	48 89 c1             	mov    %rax,%rcx
+ 666:	48 8b 45 c8          	mov    -0x38(%rbp),%rax
+ 66a:	48 29 c8             	sub    %rcx,%rax
+ 66d:	48 89 45 d8          	mov    %rax,-0x28(%rbp)
+ 671:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 675:	48 8b 40 08          	mov    0x8(%rax),%rax
+ 679:	48 8b 4d d8          	mov    -0x28(%rbp),%rcx
+ 67d:	48 83 c1 30          	add    $0x30,%rcx
+ 681:	48 83 c1 20          	add    $0x20,%rcx
+ 685:	48 39 c8             	cmp    %rcx,%rax
+ 688:	0f 87 05 00 00 00    	ja     693 <kmem_split_if_useful+0xe3>
+ 68e:	e9 8f 00 00 00       	jmp    722 <kmem_split_if_useful+0x172>
+ 693:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 697:	48 89 45 d0          	mov    %rax,-0x30(%rbp)
+ 69b:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+ 69f:	48 b9 41 45 48 53 4f 	movabs $0x4d43534f53484541,%rcx
+ 6a6:	53 43 4d 
+ 6a9:	48 89 08             	mov    %rcx,(%rax)
+ 6ac:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 6b0:	48 8b 48 08          	mov    0x8(%rax),%rcx
+ 6b4:	48 2b 4d d8          	sub    -0x28(%rbp),%rcx
+ 6b8:	48 83 e9 30          	sub    $0x30,%rcx
+ 6bc:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+ 6c0:	48 89 48 08          	mov    %rcx,0x8(%rax)
+ 6c4:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+ 6c8:	c7 40 10 01 00 00 00 	movl   $0x1,0x10(%rax)
+ 6cf:	48 8b 4d f8          	mov    -0x8(%rbp),%rcx
+ 6d3:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+ 6d7:	48 89 48 20          	mov    %rcx,0x20(%rax)
+ 6db:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 6df:	48 8b 48 28          	mov    0x28(%rax),%rcx
+ 6e3:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+ 6e7:	48 89 48 28          	mov    %rcx,0x28(%rax)
+ 6eb:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 6ef:	48 83 78 28 00       	cmpq   $0x0,0x28(%rax)
+ 6f4:	0f 84 10 00 00 00    	je     70a <kmem_split_if_useful+0x15a>
+ 6fa:	48 8b 4d d0          	mov    -0x30(%rbp),%rcx
+ 6fe:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 702:	48 8b 40 28          	mov    0x28(%rax),%rax
+ 706:	48 89 48 20          	mov    %rcx,0x20(%rax)
+ 70a:	48 8b 4d d0          	mov    -0x30(%rbp),%rcx
+ 70e:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 712:	48 89 48 28          	mov    %rcx,0x28(%rax)
+ 716:	48 8b 4d f0          	mov    -0x10(%rbp),%rcx
+ 71a:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 71e:	48 89 48 08          	mov    %rcx,0x8(%rax)
+ 722:	48 83 c4 40          	add    $0x40,%rsp
+ 726:	5d                   	pop    %rbp
+ 727:	c3                   	ret
+ 728:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+ 72f:	00 
+
+0000000000000730 <kmem_payload>:
+ 730:	55                   	push   %rbp
+ 731:	48 89 e5             	mov    %rsp,%rbp
+ 734:	48 89 7d f8          	mov    %rdi,-0x8(%rbp)
+ 738:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 73c:	48 83 c0 30          	add    $0x30,%rax
+ 740:	5d                   	pop    %rbp
+ 741:	c3                   	ret
+ 742:	66 66 66 66 66 2e 0f 	data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 749:	1f 84 00 00 00 00 00 
+
+0000000000000750 <kmem_calloc>:
+ 750:	55                   	push   %rbp
+ 751:	48 89 e5             	mov    %rsp,%rbp
+ 754:	48 83 ec 30          	sub    $0x30,%rsp
+ 758:	48 89 7d f0          	mov    %rdi,-0x10(%rbp)
+ 75c:	48 89 75 e8          	mov    %rsi,-0x18(%rbp)
+ 760:	48 83 7d f0 00       	cmpq   $0x0,-0x10(%rbp)
+ 765:	0f 84 34 00 00 00    	je     79f <kmem_calloc+0x4f>
+ 76b:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 76f:	48 89 45 d0          	mov    %rax,-0x30(%rbp)
+ 773:	48 c7 c0 ff ff ff ff 	mov    $0xffffffffffffffff,%rax
+ 77a:	31 c9                	xor    %ecx,%ecx
+ 77c:	89 ca                	mov    %ecx,%edx
+ 77e:	48 f7 75 f0          	divq   -0x10(%rbp)
+ 782:	48 89 c1             	mov    %rax,%rcx
+ 785:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+ 789:	48 39 c8             	cmp    %rcx,%rax
+ 78c:	0f 86 0d 00 00 00    	jbe    79f <kmem_calloc+0x4f>
+ 792:	48 c7 45 f8 00 00 00 	movq   $0x0,-0x8(%rbp)
+ 799:	00 
+ 79a:	e9 3c 00 00 00       	jmp    7db <kmem_calloc+0x8b>
+ 79f:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ 7a3:	48 0f af 45 e8       	imul   -0x18(%rbp),%rax
+ 7a8:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+ 7ac:	48 8b 7d e0          	mov    -0x20(%rbp),%rdi
+ 7b0:	e8 00 00 00 00       	call   7b5 <kmem_calloc+0x65>
+			7b1: R_X86_64_PLT32	kmem_alloc-0x4
+ 7b5:	48 89 45 d8          	mov    %rax,-0x28(%rbp)
+ 7b9:	48 83 7d d8 00       	cmpq   $0x0,-0x28(%rbp)
+ 7be:	0f 84 0f 00 00 00    	je     7d3 <kmem_calloc+0x83>
+ 7c4:	48 8b 7d d8          	mov    -0x28(%rbp),%rdi
+ 7c8:	48 8b 55 e0          	mov    -0x20(%rbp),%rdx
+ 7cc:	31 f6                	xor    %esi,%esi
+ 7ce:	e8 1d 00 00 00       	call   7f0 <kmem_memset>
+ 7d3:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+ 7d7:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
+ 7db:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 7df:	48 83 c4 30          	add    $0x30,%rsp
+ 7e3:	5d                   	pop    %rbp
+ 7e4:	c3                   	ret
+ 7e5:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+ 7ec:	00 00 00 00 
+
+00000000000007f0 <kmem_memset>:
+ 7f0:	55                   	push   %rbp
+ 7f1:	48 89 e5             	mov    %rsp,%rbp
+ 7f4:	48 89 7d f8          	mov    %rdi,-0x8(%rbp)
+ 7f8:	89 75 f4             	mov    %esi,-0xc(%rbp)
+ 7fb:	48 89 55 e8          	mov    %rdx,-0x18(%rbp)
+ 7ff:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 803:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+ 807:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 80b:	48 89 c1             	mov    %rax,%rcx
+ 80e:	48 83 c1 ff          	add    $0xffffffffffffffff,%rcx
+ 812:	48 89 4d e8          	mov    %rcx,-0x18(%rbp)
+ 816:	48 83 f8 00          	cmp    $0x0,%rax
+ 81a:	0f 86 1b 00 00 00    	jbe    83b <kmem_memset+0x4b>
+ 820:	8b 45 f4             	mov    -0xc(%rbp),%eax
+ 823:	88 c1                	mov    %al,%cl
+ 825:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+ 829:	48 89 c2             	mov    %rax,%rdx
+ 82c:	48 83 c2 01          	add    $0x1,%rdx
+ 830:	48 89 55 e0          	mov    %rdx,-0x20(%rbp)
+ 834:	88 08                	mov    %cl,(%rax)
+ 836:	e9 cc ff ff ff       	jmp    807 <kmem_memset+0x17>
+ 83b:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 83f:	5d                   	pop    %rbp
+ 840:	c3                   	ret
+ 841:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 848:	0f 1f 84 00 00 00 00 
+ 84f:	00 
+
+0000000000000850 <kmem_free_checked>:
+ 850:	55                   	push   %rbp
+ 851:	48 89 e5             	mov    %rsp,%rbp
+ 854:	48 83 ec 20          	sub    $0x20,%rsp
+ 858:	48 89 7d f0          	mov    %rdi,-0x10(%rbp)
+ 85c:	48 83 7d f0 00       	cmpq   $0x0,-0x10(%rbp)
+ 861:	0f 85 0c 00 00 00    	jne    873 <kmem_free_checked+0x23>
+ 867:	c7 45 fc 00 00 00 00 	movl   $0x0,-0x4(%rbp)
+ 86e:	e9 e2 00 00 00       	jmp    955 <kmem_free_checked+0x105>
+ 873:	48 8b 7d f0          	mov    -0x10(%rbp),%rdi
+ 877:	e8 e4 00 00 00       	call   960 <kmem_ptr_in_heap>
+ 87c:	83 f8 00             	cmp    $0x0,%eax
+ 87f:	0f 85 0c 00 00 00    	jne    891 <kmem_free_checked+0x41>
+ 885:	c7 45 fc ff ff ff ff 	movl   $0xffffffff,-0x4(%rbp)
+ 88c:	e9 c4 00 00 00       	jmp    955 <kmem_free_checked+0x105>
+ 891:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ 895:	48 83 e0 0f          	and    $0xf,%rax
+ 899:	48 83 f8 00          	cmp    $0x0,%rax
+ 89d:	0f 84 0c 00 00 00    	je     8af <kmem_free_checked+0x5f>
+ 8a3:	c7 45 fc fe ff ff ff 	movl   $0xfffffffe,-0x4(%rbp)
+ 8aa:	e9 a6 00 00 00       	jmp    955 <kmem_free_checked+0x105>
+ 8af:	48 8b 7d f0          	mov    -0x10(%rbp),%rdi
+ 8b3:	e8 08 01 00 00       	call   9c0 <kmem_header_from_payload>
+ 8b8:	48 89 45 e8          	mov    %rax,-0x18(%rbp)
+ 8bc:	48 8b 7d e8          	mov    -0x18(%rbp),%rdi
+ 8c0:	e8 9b 00 00 00       	call   960 <kmem_ptr_in_heap>
+ 8c5:	83 f8 00             	cmp    $0x0,%eax
+ 8c8:	0f 84 17 00 00 00    	je     8e5 <kmem_free_checked+0x95>
+ 8ce:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 8d2:	48 b9 41 45 48 53 4f 	movabs $0x4d43534f53484541,%rcx
+ 8d9:	53 43 4d 
+ 8dc:	48 39 08             	cmp    %rcx,(%rax)
+ 8df:	0f 84 0c 00 00 00    	je     8f1 <kmem_free_checked+0xa1>
+ 8e5:	c7 45 fc fd ff ff ff 	movl   $0xfffffffd,-0x4(%rbp)
+ 8ec:	e9 64 00 00 00       	jmp    955 <kmem_free_checked+0x105>
+ 8f1:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 8f5:	83 78 10 00          	cmpl   $0x0,0x10(%rax)
+ 8f9:	0f 84 0c 00 00 00    	je     90b <kmem_free_checked+0xbb>
+ 8ff:	c7 45 fc fc ff ff ff 	movl   $0xfffffffc,-0x4(%rbp)
+ 906:	e9 4a 00 00 00       	jmp    955 <kmem_free_checked+0x105>
+ 90b:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 90f:	c7 40 10 01 00 00 00 	movl   $0x1,0x10(%rax)
+ 916:	48 8b 7d e8          	mov    -0x18(%rbp),%rdi
+ 91a:	e8 c1 00 00 00       	call   9e0 <kmem_coalesce_forward>
+ 91f:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 923:	48 83 78 20 00       	cmpq   $0x0,0x20(%rax)
+ 928:	0f 84 1f 00 00 00    	je     94d <kmem_free_checked+0xfd>
+ 92e:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 932:	48 8b 40 20          	mov    0x20(%rax),%rax
+ 936:	83 78 10 00          	cmpl   $0x0,0x10(%rax)
+ 93a:	0f 84 0d 00 00 00    	je     94d <kmem_free_checked+0xfd>
+ 940:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ 944:	48 8b 78 20          	mov    0x20(%rax),%rdi
+ 948:	e8 93 00 00 00       	call   9e0 <kmem_coalesce_forward>
+ 94d:	e8 00 00 00 00       	call   952 <kmem_free_checked+0x102>
+			94e: R_X86_64_PLT32	kmem_validate-0x4
+ 952:	89 45 fc             	mov    %eax,-0x4(%rbp)
+ 955:	8b 45 fc             	mov    -0x4(%rbp),%eax
+ 958:	48 83 c4 20          	add    $0x20,%rsp
+ 95c:	5d                   	pop    %rbp
+ 95d:	c3                   	ret
+ 95e:	66 90                	xchg   %ax,%ax
+
+0000000000000960 <kmem_ptr_in_heap>:
+ 960:	55                   	push   %rbp
+ 961:	48 89 e5             	mov    %rsp,%rbp
+ 964:	48 89 7d f8          	mov    %rdi,-0x8(%rbp)
+ 968:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 96c:	48 89 45 f0          	mov    %rax,-0x10(%rbp)
+ 970:	31 c0                	xor    %eax,%eax
+ 972:	83 3d 00 00 00 00 00 	cmpl   $0x0,0x0(%rip)        # 979 <kmem_ptr_in_heap+0x19>
+			974: R_X86_64_PC32	.bss+0x13
+ 979:	88 45 ef             	mov    %al,-0x11(%rbp)
+ 97c:	0f 84 27 00 00 00    	je     9a9 <kmem_ptr_in_heap+0x49>
+ 982:	48 8b 4d f0          	mov    -0x10(%rbp),%rcx
+ 986:	31 c0                	xor    %eax,%eax
+ 988:	48 3b 0d 00 00 00 00 	cmp    0x0(%rip),%rcx        # 98f <kmem_ptr_in_heap+0x2f>
+			98b: R_X86_64_PC32	.bss-0x4
+ 98f:	88 45 ef             	mov    %al,-0x11(%rbp)
+ 992:	0f 82 11 00 00 00    	jb     9a9 <kmem_ptr_in_heap+0x49>
+ 998:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ 99c:	48 3b 05 00 00 00 00 	cmp    0x0(%rip),%rax        # 9a3 <kmem_ptr_in_heap+0x43>
+			99f: R_X86_64_PC32	.bss+0x4
+ 9a3:	0f 92 c0             	setb   %al
+ 9a6:	88 45 ef             	mov    %al,-0x11(%rbp)
+ 9a9:	8a 45 ef             	mov    -0x11(%rbp),%al
+ 9ac:	24 01                	and    $0x1,%al
+ 9ae:	0f b6 c0             	movzbl %al,%eax
+ 9b1:	5d                   	pop    %rbp
+ 9b2:	c3                   	ret
+ 9b3:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 9ba:	84 00 00 00 00 00 
+
+00000000000009c0 <kmem_header_from_payload>:
+ 9c0:	55                   	push   %rbp
+ 9c1:	48 89 e5             	mov    %rsp,%rbp
+ 9c4:	48 89 7d f8          	mov    %rdi,-0x8(%rbp)
+ 9c8:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ 9cc:	48 83 c0 d0          	add    $0xffffffffffffffd0,%rax
+ 9d0:	5d                   	pop    %rbp
+ 9d1:	c3                   	ret
+ 9d2:	66 66 66 66 66 2e 0f 	data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 9d9:	1f 84 00 00 00 00 00 
+
+00000000000009e0 <kmem_coalesce_forward>:
+ 9e0:	55                   	push   %rbp
+ 9e1:	48 89 e5             	mov    %rsp,%rbp
+ 9e4:	48 83 ec 20          	sub    $0x20,%rsp
+ 9e8:	48 89 7d f8          	mov    %rdi,-0x8(%rbp)
+ 9ec:	31 c0                	xor    %eax,%eax
+ 9ee:	48 83 7d f8 00       	cmpq   $0x0,-0x8(%rbp)
+ 9f3:	88 45 e7             	mov    %al,-0x19(%rbp)
+ 9f6:	0f 84 26 00 00 00    	je     a22 <kmem_coalesce_forward+0x42>
+ 9fc:	48 8b 4d f8          	mov    -0x8(%rbp),%rcx
+ a00:	31 c0                	xor    %eax,%eax
+ a02:	48 83 79 28 00       	cmpq   $0x0,0x28(%rcx)
+ a07:	88 45 e7             	mov    %al,-0x19(%rbp)
+ a0a:	0f 84 12 00 00 00    	je     a22 <kmem_coalesce_forward+0x42>
+ a10:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ a14:	48 8b 40 28          	mov    0x28(%rax),%rax
+ a18:	83 78 10 00          	cmpl   $0x0,0x10(%rax)
+ a1c:	0f 95 c0             	setne  %al
+ a1f:	88 45 e7             	mov    %al,-0x19(%rbp)
+ a22:	8a 45 e7             	mov    -0x19(%rbp),%al
+ a25:	a8 01                	test   $0x1,%al
+ a27:	0f 85 05 00 00 00    	jne    a32 <kmem_coalesce_forward+0x52>
+ a2d:	e9 c1 00 00 00       	jmp    af3 <kmem_coalesce_forward+0x113>
+ a32:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ a36:	48 8b 40 28          	mov    0x28(%rax),%rax
+ a3a:	48 89 45 f0          	mov    %rax,-0x10(%rbp)
+ a3e:	48 8b 7d f8          	mov    -0x8(%rbp),%rdi
+ a42:	e8 e9 fc ff ff       	call   730 <kmem_payload>
+ a47:	48 8b 4d f8          	mov    -0x8(%rbp),%rcx
+ a4b:	48 03 41 08          	add    0x8(%rcx),%rax
+ a4f:	48 89 45 e8          	mov    %rax,-0x18(%rbp)
+ a53:	48 8b 7d e8          	mov    -0x18(%rbp),%rdi
+ a57:	be 10 00 00 00       	mov    $0x10,%esi
+ a5c:	e8 0f f7 ff ff       	call   170 <kmem_align_up_ptr>
+ a61:	48 89 45 e8          	mov    %rax,-0x18(%rbp)
+ a65:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+ a69:	48 3b 45 f0          	cmp    -0x10(%rbp),%rax
+ a6d:	0f 84 05 00 00 00    	je     a78 <kmem_coalesce_forward+0x98>
+ a73:	e9 7b 00 00 00       	jmp    af3 <kmem_coalesce_forward+0x113>
+ a78:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ a7c:	48 8b 48 08          	mov    0x8(%rax),%rcx
+ a80:	48 83 c1 30          	add    $0x30,%rcx
+ a84:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ a88:	48 03 48 08          	add    0x8(%rax),%rcx
+ a8c:	48 89 48 08          	mov    %rcx,0x8(%rax)
+ a90:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ a94:	48 8b 48 28          	mov    0x28(%rax),%rcx
+ a98:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ a9c:	48 89 48 28          	mov    %rcx,0x28(%rax)
+ aa0:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ aa4:	48 83 78 28 00       	cmpq   $0x0,0x28(%rax)
+ aa9:	0f 84 10 00 00 00    	je     abf <kmem_coalesce_forward+0xdf>
+ aaf:	48 8b 4d f8          	mov    -0x8(%rbp),%rcx
+ ab3:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ ab7:	48 8b 40 28          	mov    0x28(%rax),%rax
+ abb:	48 89 48 20          	mov    %rcx,0x20(%rax)
+ abf:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ ac3:	48 c7 00 00 00 00 00 	movq   $0x0,(%rax)
+ aca:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ ace:	48 c7 40 08 00 00 00 	movq   $0x0,0x8(%rax)
+ ad5:	00 
+ ad6:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ ada:	48 c7 40 20 00 00 00 	movq   $0x0,0x20(%rax)
+ ae1:	00 
+ ae2:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ ae6:	48 c7 40 28 00 00 00 	movq   $0x0,0x28(%rax)
+ aed:	00 
+ aee:	e9 f9 fe ff ff       	jmp    9ec <kmem_coalesce_forward+0xc>
+ af3:	48 83 c4 20          	add    $0x20,%rsp
+ af7:	5d                   	pop    %rbp
+ af8:	c3                   	ret
+ af9:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+
+0000000000000b00 <kmem_get_stats>:
+ b00:	55                   	push   %rbp
+ b01:	48 89 e5             	mov    %rsp,%rbp
+ b04:	48 89 7d f8          	mov    %rdi,-0x8(%rbp)
+ b08:	48 83 7d f8 00       	cmpq   $0x0,-0x8(%rbp)
+ b0d:	0f 85 05 00 00 00    	jne    b18 <kmem_get_stats+0x18>
+ b13:	e9 1e 01 00 00       	jmp    c36 <kmem_get_stats+0x136>
+ b18:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ b1c:	48 c7 00 00 00 00 00 	movq   $0x0,(%rax)
+ b23:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ b27:	48 c7 40 08 00 00 00 	movq   $0x0,0x8(%rax)
+ b2e:	00 
+ b2f:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ b33:	48 c7 40 10 00 00 00 	movq   $0x0,0x10(%rax)
+ b3a:	00 
+ b3b:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ b3f:	48 c7 40 18 00 00 00 	movq   $0x0,0x18(%rax)
+ b46:	00 
+ b47:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ b4b:	48 c7 40 20 00 00 00 	movq   $0x0,0x20(%rax)
+ b52:	00 
+ b53:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ b57:	48 c7 40 28 00 00 00 	movq   $0x0,0x28(%rax)
+ b5e:	00 
+ b5f:	83 3d 00 00 00 00 00 	cmpl   $0x0,0x0(%rip)        # b66 <kmem_get_stats+0x66>
+			b61: R_X86_64_PC32	.bss+0x13
+ b66:	0f 85 05 00 00 00    	jne    b71 <kmem_get_stats+0x71>
+ b6c:	e9 c5 00 00 00       	jmp    c36 <kmem_get_stats+0x136>
+ b71:	48 8b 0d 00 00 00 00 	mov    0x0(%rip),%rcx        # b78 <kmem_get_stats+0x78>
+			b74: R_X86_64_PC32	.bss+0x4
+ b78:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # b7f <kmem_get_stats+0x7f>
+			b7b: R_X86_64_PC32	.bss-0x4
+ b7f:	48 29 c1             	sub    %rax,%rcx
+ b82:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ b86:	48 89 08             	mov    %rcx,(%rax)
+ b89:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # b90 <kmem_get_stats+0x90>
+			b8c: R_X86_64_PC32	.bss+0xc
+ b90:	48 89 45 f0          	mov    %rax,-0x10(%rbp)
+ b94:	48 83 7d f0 00       	cmpq   $0x0,-0x10(%rbp)
+ b99:	0f 84 97 00 00 00    	je     c36 <kmem_get_stats+0x136>
+ b9f:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ ba3:	48 8b 48 18          	mov    0x18(%rax),%rcx
+ ba7:	48 83 c1 01          	add    $0x1,%rcx
+ bab:	48 89 48 18          	mov    %rcx,0x18(%rax)
+ baf:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ bb3:	83 78 10 00          	cmpl   $0x0,0x10(%rax)
+ bb7:	0f 84 4f 00 00 00    	je     c0c <kmem_get_stats+0x10c>
+ bbd:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ bc1:	48 8b 48 20          	mov    0x20(%rax),%rcx
+ bc5:	48 83 c1 01          	add    $0x1,%rcx
+ bc9:	48 89 48 20          	mov    %rcx,0x20(%rax)
+ bcd:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ bd1:	48 8b 48 08          	mov    0x8(%rax),%rcx
+ bd5:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ bd9:	48 03 48 10          	add    0x10(%rax),%rcx
+ bdd:	48 89 48 10          	mov    %rcx,0x10(%rax)
+ be1:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ be5:	48 8b 40 08          	mov    0x8(%rax),%rax
+ be9:	48 8b 4d f8          	mov    -0x8(%rbp),%rcx
+ bed:	48 3b 41 28          	cmp    0x28(%rcx),%rax
+ bf1:	0f 86 10 00 00 00    	jbe    c07 <kmem_get_stats+0x107>
+ bf7:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ bfb:	48 8b 48 08          	mov    0x8(%rax),%rcx
+ bff:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ c03:	48 89 48 28          	mov    %rcx,0x28(%rax)
+ c07:	e9 14 00 00 00       	jmp    c20 <kmem_get_stats+0x120>
+ c0c:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ c10:	48 8b 48 08          	mov    0x8(%rax),%rcx
+ c14:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+ c18:	48 03 48 08          	add    0x8(%rax),%rcx
+ c1c:	48 89 48 08          	mov    %rcx,0x8(%rax)
+ c20:	e9 00 00 00 00       	jmp    c25 <kmem_get_stats+0x125>
+ c25:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+ c29:	48 8b 40 28          	mov    0x28(%rax),%rax
+ c2d:	48 89 45 f0          	mov    %rax,-0x10(%rbp)
+ c31:	e9 5e ff ff ff       	jmp    b94 <kmem_get_stats+0x94>
+ c36:	5d                   	pop    %rbp
+ c37:	c3                   	ret

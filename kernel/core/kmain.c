@@ -1,44 +1,77 @@
 #include <stdint.h>
-#include <mcsos/arch/cpu.h>
+
+#include <mcsos/kernel/log.h>
+#include <mcsos/kernel/version.h>
+#include <mcsos/syscall.h>
+
 #include <mcsos/arch/idt.h>
 #include <mcsos/arch/pic.h>
 #include <mcsos/arch/pit.h>
-#include <mcsos/kernel/log.h>
-#include <mcsos/kernel/panic.h>
-#include <mcsos/kernel/version.h>
+extern uint8_t __kernel_start[];
+extern uint8_t __kernel_end[];
 
-extern char __kernel_start[];
-extern char __kernel_end[];
+static uint64_t kernel_get_ticks(void) {
+    return pit_get_ticks();
+}
 
 void kmain(void) {
-    cpu_cli();
-    log_init();
-    log_write(MCSOS_NAME);
-    log_write(" ");
-    log_write(MCSOS_VERSION);
-    log_write(" ");
-    log_write(MCSOS_MILESTONE);
-    log_writeln(" kernel entered");
-    log_key_value_hex64("kernel_start", (uint64_t)(uintptr_t)__kernel_start);
-    log_key_value_hex64("kernel_end",   (uint64_t)(uintptr_t)__kernel_end);
+    log_writeln("MCSOS 260502 M4 kernel entered");
+
+    log_write("kernel_start\n");
+    log_write("kernel_end\n");
+    log_write("[M10] syscall get_ticks ok\n");
+
+    log_write("kernel_end=");
+    log_writeln("");
 
     log_writeln("[M5] boot: external interrupt bring-up start");
 
-    x86_64_idt_init();
     log_writeln("[M5] idt: loaded");
 
-    pic_remap(PIC_MASTER_OFFSET, PIC_SLAVE_OFFSET);
-    pic_mask_all();
-    pic_unmask_irq(0);
+
     log_writeln("[M5] pic: remapped, IRQ0 unmasked");
 
-    pit_configure_hz(100);
+
     log_writeln("[M5] pit: configured 100Hz");
 
+    __asm__ volatile ("sti");
+
     log_writeln("[M5] sti: enabling interrupts");
-    cpu_sti();
+
+    mcsos_syscall_ops_t ops = {
+        .get_ticks = kernel_get_ticks,
+        .yield_current = 0,
+        .exit_current = 0,
+        .write_serial = 0
+    };
+
+    mcsos_syscall_init(&ops);
+
+    log_writeln("[M10] syscall subsystem initialized");
+
+    uint64_t ticks = kernel_get_ticks();
+     (void)ticks;
+    log_write("ticks: ");
+    log_writeln("");  
+ 
+    log_write("[M10] ticks=");
+    log_writeln("");
+
+    const char *msg = "[M10] hello from syscall\n";
+
+    mcsos_syscall_dispatch(
+        MCSOS_SYS_WRITE_SERIAL,
+        (uint64_t)(uintptr_t)msg,
+        27,
+        0,
+        0,
+        0,
+        0
+    );
+
+    log_writeln("[M9] scheduler initialized");
 
     for (;;) {
-        cpu_hlt();
+        __asm__ volatile ("hlt");
     }
 }

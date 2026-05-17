@@ -1,0 +1,368 @@
+
+build/m10/m10_syscall_combined.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <mcsos_syscall_init>:
+   0:	55                   	push   %rbp
+   1:	48 89 e5             	mov    %rsp,%rbp
+   4:	48 c7 05 00 00 00 00 	movq   $0x0,0x0(%rip)        # f <mcsos_syscall_init+0xf>
+   b:	00 00 00 00 
+			7: R_X86_64_PC32	.bss-0x8
+   f:	48 c7 05 00 00 00 00 	movq   $0x0,0x0(%rip)        # 1a <mcsos_syscall_init+0x1a>
+  16:	00 00 00 00 
+			12: R_X86_64_PC32	.bss
+  1a:	48 c7 05 00 00 00 00 	movq   $0x0,0x0(%rip)        # 25 <mcsos_syscall_init+0x25>
+  21:	00 00 00 00 
+			1d: R_X86_64_PC32	.bss+0x8
+  25:	48 c7 05 00 00 00 00 	movq   $0x0,0x0(%rip)        # 30 <mcsos_syscall_init+0x30>
+  2c:	00 00 00 00 
+			28: R_X86_64_PC32	.bss+0x10
+			2c: R_X86_64_32S	.text+0x80
+  30:	48 85 ff             	test   %rdi,%rdi
+  33:	74 3f                	je     74 <mcsos_syscall_init+0x74>
+  35:	48 8b 07             	mov    (%rdi),%rax
+  38:	48 85 c0             	test   %rax,%rax
+  3b:	74 07                	je     44 <mcsos_syscall_init+0x44>
+  3d:	48 89 05 00 00 00 00 	mov    %rax,0x0(%rip)        # 44 <mcsos_syscall_init+0x44>
+			40: R_X86_64_PC32	.bss-0x4
+  44:	48 8b 47 08          	mov    0x8(%rdi),%rax
+  48:	48 85 c0             	test   %rax,%rax
+  4b:	74 07                	je     54 <mcsos_syscall_init+0x54>
+  4d:	48 89 05 00 00 00 00 	mov    %rax,0x0(%rip)        # 54 <mcsos_syscall_init+0x54>
+			50: R_X86_64_PC32	.bss+0x4
+  54:	48 8b 47 10          	mov    0x10(%rdi),%rax
+  58:	48 85 c0             	test   %rax,%rax
+  5b:	74 07                	je     64 <mcsos_syscall_init+0x64>
+  5d:	48 89 05 00 00 00 00 	mov    %rax,0x0(%rip)        # 64 <mcsos_syscall_init+0x64>
+			60: R_X86_64_PC32	.bss+0xc
+  64:	48 8b 47 18          	mov    0x18(%rdi),%rax
+  68:	48 85 c0             	test   %rax,%rax
+  6b:	74 07                	je     74 <mcsos_syscall_init+0x74>
+  6d:	48 89 05 00 00 00 00 	mov    %rax,0x0(%rip)        # 74 <mcsos_syscall_init+0x74>
+			70: R_X86_64_PC32	.bss+0x14
+  74:	5d                   	pop    %rbp
+  75:	c3                   	ret
+  76:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+  7d:	00 00 00 
+
+0000000000000080 <default_write_serial>:
+  80:	55                   	push   %rbp
+  81:	48 89 e5             	mov    %rsp,%rbp
+  84:	48 89 f0             	mov    %rsi,%rax
+  87:	5d                   	pop    %rbp
+  88:	c3                   	ret
+  89:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+
+0000000000000090 <mcsos_syscall_set_user_region>:
+  90:	55                   	push   %rbp
+  91:	48 89 e5             	mov    %rsp,%rbp
+  94:	48 89 3d 00 00 00 00 	mov    %rdi,0x0(%rip)        # 9b <mcsos_syscall_set_user_region+0xb>
+			97: R_X86_64_PC32	.bss+0x1c
+  9b:	48 89 35 00 00 00 00 	mov    %rsi,0x0(%rip)        # a2 <mcsos_syscall_set_user_region+0x12>
+			9e: R_X86_64_PC32	.bss+0x24
+  a2:	5d                   	pop    %rbp
+  a3:	c3                   	ret
+  a4:	66 66 66 2e 0f 1f 84 	data16 data16 cs nopw 0x0(%rax,%rax,1)
+  ab:	00 00 00 00 00 
+
+00000000000000b0 <mcsos_user_check_range>:
+  b0:	55                   	push   %rbp
+  b1:	48 89 e5             	mov    %rsp,%rbp
+  b4:	48 85 f6             	test   %rsi,%rsi
+  b7:	74 3e                	je     f7 <mcsos_user_check_range+0x47>
+  b9:	48 8b 15 00 00 00 00 	mov    0x0(%rip),%rdx        # c0 <mcsos_user_check_range+0x10>
+			bc: R_X86_64_PC32	.bss+0x1c
+  c0:	31 c0                	xor    %eax,%eax
+  c2:	48 85 d2             	test   %rdx,%rdx
+  c5:	74 2e                	je     f5 <mcsos_user_check_range+0x45>
+  c7:	48 8b 0d 00 00 00 00 	mov    0x0(%rip),%rcx        # ce <mcsos_user_check_range+0x1e>
+			ca: R_X86_64_PC32	.bss+0x24
+  ce:	48 39 f9             	cmp    %rdi,%rcx
+  d1:	72 22                	jb     f5 <mcsos_user_check_range+0x45>
+  d3:	48 39 fa             	cmp    %rdi,%rdx
+  d6:	77 1d                	ja     f5 <mcsos_user_check_range+0x45>
+  d8:	48 39 d1             	cmp    %rdx,%rcx
+  db:	76 18                	jbe    f5 <mcsos_user_check_range+0x45>
+  dd:	48 8d 04 37          	lea    (%rdi,%rsi,1),%rax
+  e1:	48 ff c8             	dec    %rax
+  e4:	48 39 f8             	cmp    %rdi,%rax
+  e7:	0f 93 c2             	setae  %dl
+  ea:	48 39 c8             	cmp    %rcx,%rax
+  ed:	0f 92 c0             	setb   %al
+  f0:	20 d0                	and    %dl,%al
+  f2:	0f b6 c0             	movzbl %al,%eax
+  f5:	5d                   	pop    %rbp
+  f6:	c3                   	ret
+  f7:	b8 01 00 00 00       	mov    $0x1,%eax
+  fc:	5d                   	pop    %rbp
+  fd:	c3                   	ret
+  fe:	66 90                	xchg   %ax,%ax
+
+0000000000000100 <mcsos_copy_from_user>:
+ 100:	55                   	push   %rbp
+ 101:	48 89 e5             	mov    %rsp,%rbp
+ 104:	48 85 d2             	test   %rdx,%rdx
+ 107:	0f 84 89 00 00 00    	je     196 <mcsos_copy_from_user+0x96>
+ 10d:	b8 ea ff ff ff       	mov    $0xffffffea,%eax
+ 112:	48 85 ff             	test   %rdi,%rdi
+ 115:	0f 84 58 01 00 00    	je     273 <mcsos_copy_from_user+0x173>
+ 11b:	48 85 f6             	test   %rsi,%rsi
+ 11e:	0f 84 4f 01 00 00    	je     273 <mcsos_copy_from_user+0x173>
+ 124:	4c 8b 05 00 00 00 00 	mov    0x0(%rip),%r8        # 12b <mcsos_copy_from_user+0x2b>
+			127: R_X86_64_PC32	.bss+0x1c
+ 12b:	b8 f2 ff ff ff       	mov    $0xfffffff2,%eax
+ 130:	4d 85 c0             	test   %r8,%r8
+ 133:	0f 84 3a 01 00 00    	je     273 <mcsos_copy_from_user+0x173>
+ 139:	48 8b 0d 00 00 00 00 	mov    0x0(%rip),%rcx        # 140 <mcsos_copy_from_user+0x40>
+			13c: R_X86_64_PC32	.bss+0x24
+ 140:	48 39 f1             	cmp    %rsi,%rcx
+ 143:	0f 82 2a 01 00 00    	jb     273 <mcsos_copy_from_user+0x173>
+ 149:	49 39 f0             	cmp    %rsi,%r8
+ 14c:	0f 87 21 01 00 00    	ja     273 <mcsos_copy_from_user+0x173>
+ 152:	4c 39 c1             	cmp    %r8,%rcx
+ 155:	0f 86 18 01 00 00    	jbe    273 <mcsos_copy_from_user+0x173>
+ 15b:	4c 8d 04 16          	lea    (%rsi,%rdx,1),%r8
+ 15f:	49 ff c8             	dec    %r8
+ 162:	49 39 f0             	cmp    %rsi,%r8
+ 165:	0f 82 08 01 00 00    	jb     273 <mcsos_copy_from_user+0x173>
+ 16b:	49 39 c8             	cmp    %rcx,%r8
+ 16e:	0f 83 ff 00 00 00    	jae    273 <mcsos_copy_from_user+0x173>
+ 174:	31 c9                	xor    %ecx,%ecx
+ 176:	48 83 fa 08          	cmp    $0x8,%rdx
+ 17a:	0f 82 88 00 00 00    	jb     208 <mcsos_copy_from_user+0x108>
+ 180:	48 89 f8             	mov    %rdi,%rax
+ 183:	48 29 f0             	sub    %rsi,%rax
+ 186:	48 83 f8 20          	cmp    $0x20,%rax
+ 18a:	72 7c                	jb     208 <mcsos_copy_from_user+0x108>
+ 18c:	48 83 fa 20          	cmp    $0x20,%rdx
+ 190:	73 08                	jae    19a <mcsos_copy_from_user+0x9a>
+ 192:	31 c9                	xor    %ecx,%ecx
+ 194:	eb 45                	jmp    1db <mcsos_copy_from_user+0xdb>
+ 196:	31 c0                	xor    %eax,%eax
+ 198:	5d                   	pop    %rbp
+ 199:	c3                   	ret
+ 19a:	48 89 d1             	mov    %rdx,%rcx
+ 19d:	48 83 e1 e0          	and    $0xffffffffffffffe0,%rcx
+ 1a1:	31 c0                	xor    %eax,%eax
+ 1a3:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 1aa:	84 00 00 00 00 00 
+ 1b0:	0f 10 04 06          	movups (%rsi,%rax,1),%xmm0
+ 1b4:	0f 10 4c 06 10       	movups 0x10(%rsi,%rax,1),%xmm1
+ 1b9:	0f 11 04 07          	movups %xmm0,(%rdi,%rax,1)
+ 1bd:	0f 11 4c 07 10       	movups %xmm1,0x10(%rdi,%rax,1)
+ 1c2:	48 83 c0 20          	add    $0x20,%rax
+ 1c6:	48 39 c1             	cmp    %rax,%rcx
+ 1c9:	75 e5                	jne    1b0 <mcsos_copy_from_user+0xb0>
+ 1cb:	31 c0                	xor    %eax,%eax
+ 1cd:	48 39 d1             	cmp    %rdx,%rcx
+ 1d0:	0f 84 9d 00 00 00    	je     273 <mcsos_copy_from_user+0x173>
+ 1d6:	f6 c2 18             	test   $0x18,%dl
+ 1d9:	74 2d                	je     208 <mcsos_copy_from_user+0x108>
+ 1db:	48 89 c8             	mov    %rcx,%rax
+ 1de:	48 89 d1             	mov    %rdx,%rcx
+ 1e1:	48 83 e1 f8          	and    $0xfffffffffffffff8,%rcx
+ 1e5:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+ 1ec:	00 00 00 00 
+ 1f0:	4c 8b 04 06          	mov    (%rsi,%rax,1),%r8
+ 1f4:	4c 89 04 07          	mov    %r8,(%rdi,%rax,1)
+ 1f8:	48 83 c0 08          	add    $0x8,%rax
+ 1fc:	48 39 c1             	cmp    %rax,%rcx
+ 1ff:	75 ef                	jne    1f0 <mcsos_copy_from_user+0xf0>
+ 201:	31 c0                	xor    %eax,%eax
+ 203:	48 39 d1             	cmp    %rdx,%rcx
+ 206:	74 6b                	je     273 <mcsos_copy_from_user+0x173>
+ 208:	48 89 d0             	mov    %rdx,%rax
+ 20b:	49 89 c8             	mov    %rcx,%r8
+ 20e:	48 83 e0 03          	and    $0x3,%rax
+ 212:	74 1d                	je     231 <mcsos_copy_from_user+0x131>
+ 214:	49 89 c8             	mov    %rcx,%r8
+ 217:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+ 21e:	00 00 
+ 220:	46 0f b6 0c 06       	movzbl (%rsi,%r8,1),%r9d
+ 225:	46 88 0c 07          	mov    %r9b,(%rdi,%r8,1)
+ 229:	49 ff c0             	inc    %r8
+ 22c:	48 ff c8             	dec    %rax
+ 22f:	75 ef                	jne    220 <mcsos_copy_from_user+0x120>
+ 231:	48 29 d1             	sub    %rdx,%rcx
+ 234:	31 c0                	xor    %eax,%eax
+ 236:	48 83 f9 fc          	cmp    $0xfffffffffffffffc,%rcx
+ 23a:	77 37                	ja     273 <mcsos_copy_from_user+0x173>
+ 23c:	0f 1f 40 00          	nopl   0x0(%rax)
+ 240:	42 0f b6 0c 06       	movzbl (%rsi,%r8,1),%ecx
+ 245:	42 88 0c 07          	mov    %cl,(%rdi,%r8,1)
+ 249:	42 0f b6 4c 06 01    	movzbl 0x1(%rsi,%r8,1),%ecx
+ 24f:	42 88 4c 07 01       	mov    %cl,0x1(%rdi,%r8,1)
+ 254:	42 0f b6 4c 06 02    	movzbl 0x2(%rsi,%r8,1),%ecx
+ 25a:	42 88 4c 07 02       	mov    %cl,0x2(%rdi,%r8,1)
+ 25f:	42 0f b6 4c 06 03    	movzbl 0x3(%rsi,%r8,1),%ecx
+ 265:	42 88 4c 07 03       	mov    %cl,0x3(%rdi,%r8,1)
+ 26a:	49 83 c0 04          	add    $0x4,%r8
+ 26e:	4c 39 c2             	cmp    %r8,%rdx
+ 271:	75 cd                	jne    240 <mcsos_copy_from_user+0x140>
+ 273:	5d                   	pop    %rbp
+ 274:	c3                   	ret
+ 275:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+ 27c:	00 00 00 00 
+
+0000000000000280 <mcsos_syscall_dispatch>:
+ 280:	55                   	push   %rbp
+ 281:	48 89 e5             	mov    %rsp,%rbp
+ 284:	48 83 ff 04          	cmp    $0x4,%rdi
+ 288:	76 09                	jbe    293 <mcsos_syscall_dispatch+0x13>
+ 28a:	48 c7 c0 da ff ff ff 	mov    $0xffffffffffffffda,%rax
+ 291:	5d                   	pop    %rbp
+ 292:	c3                   	ret
+ 293:	48 89 f8             	mov    %rdi,%rax
+ 296:	4c 8b 55 10          	mov    0x10(%rbp),%r10
+ 29a:	48 89 f7             	mov    %rsi,%rdi
+ 29d:	48 89 d6             	mov    %rdx,%rsi
+ 2a0:	48 89 ca             	mov    %rcx,%rdx
+ 2a3:	4c 89 c1             	mov    %r8,%rcx
+ 2a6:	4d 89 c8             	mov    %r9,%r8
+ 2a9:	4d 89 d1             	mov    %r10,%r9
+ 2ac:	5d                   	pop    %rbp
+ 2ad:	ff 24 c5 00 00 00 00 	jmp    *0x0(,%rax,8)
+			2b0: R_X86_64_32S	.rodata
+ 2b4:	66 66 66 2e 0f 1f 84 	data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 2bb:	00 00 00 00 00 
+
+00000000000002c0 <mcsos_syscall_dispatch_frame>:
+ 2c0:	48 85 ff             	test   %rdi,%rdi
+ 2c3:	74 49                	je     30e <mcsos_syscall_dispatch_frame+0x4e>
+ 2c5:	4c 8b 17             	mov    (%rdi),%r10
+ 2c8:	48 c7 c0 da ff ff ff 	mov    $0xffffffffffffffda,%rax
+ 2cf:	49 83 fa 04          	cmp    $0x4,%r10
+ 2d3:	77 35                	ja     30a <mcsos_syscall_dispatch_frame+0x4a>
+ 2d5:	55                   	push   %rbp
+ 2d6:	48 89 e5             	mov    %rsp,%rbp
+ 2d9:	53                   	push   %rbx
+ 2da:	50                   	push   %rax
+ 2db:	4c 8b 4f 30          	mov    0x30(%rdi),%r9
+ 2df:	4c 8b 47 28          	mov    0x28(%rdi),%r8
+ 2e3:	48 8b 4f 20          	mov    0x20(%rdi),%rcx
+ 2e7:	48 8b 57 18          	mov    0x18(%rdi),%rdx
+ 2eb:	48 8b 47 08          	mov    0x8(%rdi),%rax
+ 2ef:	48 8b 77 10          	mov    0x10(%rdi),%rsi
+ 2f3:	48 89 fb             	mov    %rdi,%rbx
+ 2f6:	48 89 c7             	mov    %rax,%rdi
+ 2f9:	42 ff 14 d5 00 00 00 	call   *0x0(,%r10,8)
+ 300:	00 
+			2fd: R_X86_64_32S	.rodata
+ 301:	48 89 df             	mov    %rbx,%rdi
+ 304:	48 83 c4 08          	add    $0x8,%rsp
+ 308:	5b                   	pop    %rbx
+ 309:	5d                   	pop    %rbp
+ 30a:	48 89 47 38          	mov    %rax,0x38(%rdi)
+ 30e:	c3                   	ret
+ 30f:	90                   	nop
+
+0000000000000310 <sys_ping>:
+ 310:	55                   	push   %rbp
+ 311:	48 89 e5             	mov    %rsp,%rbp
+ 314:	b8 0a 02 05 26       	mov    $0x2605020a,%eax
+ 319:	5d                   	pop    %rbp
+ 31a:	c3                   	ret
+ 31b:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+
+0000000000000320 <sys_get_ticks>:
+ 320:	55                   	push   %rbp
+ 321:	48 89 e5             	mov    %rsp,%rbp
+ 324:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 32b <sys_get_ticks+0xb>
+			327: R_X86_64_PC32	.bss-0x4
+ 32b:	48 85 c0             	test   %rax,%rax
+ 32e:	74 03                	je     333 <sys_get_ticks+0x13>
+ 330:	5d                   	pop    %rbp
+ 331:	ff e0                	jmp    *%rax
+ 333:	48 c7 c0 f0 ff ff ff 	mov    $0xfffffffffffffff0,%rax
+ 33a:	5d                   	pop    %rbp
+ 33b:	c3                   	ret
+ 33c:	0f 1f 40 00          	nopl   0x0(%rax)
+
+0000000000000340 <sys_write_serial>:
+ 340:	55                   	push   %rbp
+ 341:	48 89 e5             	mov    %rsp,%rbp
+ 344:	48 c7 c0 ea ff ff ff 	mov    $0xffffffffffffffea,%rax
+ 34b:	48 85 ff             	test   %rdi,%rdi
+ 34e:	74 52                	je     3a2 <sys_write_serial+0x62>
+ 350:	48 81 fe 00 10 00 00 	cmp    $0x1000,%rsi
+ 357:	77 49                	ja     3a2 <sys_write_serial+0x62>
+ 359:	48 85 f6             	test   %rsi,%rsi
+ 35c:	74 3a                	je     398 <sys_write_serial+0x58>
+ 35e:	48 8b 15 00 00 00 00 	mov    0x0(%rip),%rdx        # 365 <sys_write_serial+0x25>
+			361: R_X86_64_PC32	.bss+0x1c
+ 365:	48 c7 c0 f2 ff ff ff 	mov    $0xfffffffffffffff2,%rax
+ 36c:	48 85 d2             	test   %rdx,%rdx
+ 36f:	74 31                	je     3a2 <sys_write_serial+0x62>
+ 371:	48 8b 0d 00 00 00 00 	mov    0x0(%rip),%rcx        # 378 <sys_write_serial+0x38>
+			374: R_X86_64_PC32	.bss+0x24
+ 378:	48 39 f9             	cmp    %rdi,%rcx
+ 37b:	72 25                	jb     3a2 <sys_write_serial+0x62>
+ 37d:	48 39 fa             	cmp    %rdi,%rdx
+ 380:	77 20                	ja     3a2 <sys_write_serial+0x62>
+ 382:	48 39 d1             	cmp    %rdx,%rcx
+ 385:	76 1b                	jbe    3a2 <sys_write_serial+0x62>
+ 387:	48 8d 14 37          	lea    (%rdi,%rsi,1),%rdx
+ 38b:	48 ff ca             	dec    %rdx
+ 38e:	48 39 fa             	cmp    %rdi,%rdx
+ 391:	72 0f                	jb     3a2 <sys_write_serial+0x62>
+ 393:	48 39 ca             	cmp    %rcx,%rdx
+ 396:	73 0a                	jae    3a2 <sys_write_serial+0x62>
+ 398:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 39f <sys_write_serial+0x5f>
+			39b: R_X86_64_PC32	.bss+0x14
+ 39f:	5d                   	pop    %rbp
+ 3a0:	ff e0                	jmp    *%rax
+ 3a2:	5d                   	pop    %rbp
+ 3a3:	c3                   	ret
+ 3a4:	66 66 66 2e 0f 1f 84 	data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 3ab:	00 00 00 00 00 
+
+00000000000003b0 <sys_yield>:
+ 3b0:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 3b7 <sys_yield+0x7>
+			3b3: R_X86_64_PC32	.bss+0x4
+ 3b7:	48 85 c0             	test   %rax,%rax
+ 3ba:	74 0a                	je     3c6 <sys_yield+0x16>
+ 3bc:	55                   	push   %rbp
+ 3bd:	48 89 e5             	mov    %rsp,%rbp
+ 3c0:	ff d0                	call   *%rax
+ 3c2:	31 c0                	xor    %eax,%eax
+ 3c4:	5d                   	pop    %rbp
+ 3c5:	c3                   	ret
+ 3c6:	48 c7 c0 f0 ff ff ff 	mov    $0xfffffffffffffff0,%rax
+ 3cd:	c3                   	ret
+ 3ce:	66 90                	xchg   %ax,%ax
+
+00000000000003d0 <sys_exit_thread>:
+ 3d0:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 3d7 <sys_exit_thread+0x7>
+			3d3: R_X86_64_PC32	.bss+0xc
+ 3d7:	48 85 c0             	test   %rax,%rax
+ 3da:	74 0a                	je     3e6 <sys_exit_thread+0x16>
+ 3dc:	55                   	push   %rbp
+ 3dd:	48 89 e5             	mov    %rsp,%rbp
+ 3e0:	ff d0                	call   *%rax
+ 3e2:	31 c0                	xor    %eax,%eax
+ 3e4:	5d                   	pop    %rbp
+ 3e5:	c3                   	ret
+ 3e6:	48 c7 c0 f0 ff ff ff 	mov    $0xfffffffffffffff0,%rax
+ 3ed:	c3                   	ret
+ 3ee:	66 90                	xchg   %ax,%ax
+
+00000000000003f0 <x86_64_syscall_int80_stub>:
+ 3f0:	fc                   	cld
+ 3f1:	48 83 ec 40          	sub    $0x40,%rsp
+ 3f5:	48 89 04 24          	mov    %rax,(%rsp)
+ 3f9:	48 89 7c 24 08       	mov    %rdi,0x8(%rsp)
+ 3fe:	48 89 74 24 10       	mov    %rsi,0x10(%rsp)
+ 403:	48 89 54 24 18       	mov    %rdx,0x18(%rsp)
+ 408:	4c 89 54 24 20       	mov    %r10,0x20(%rsp)
+ 40d:	4c 89 44 24 28       	mov    %r8,0x28(%rsp)
+ 412:	4c 89 4c 24 30       	mov    %r9,0x30(%rsp)
+ 417:	48 c7 44 24 38 00 00 	movq   $0x0,0x38(%rsp)
+ 41e:	00 00 
+ 420:	48 89 e7             	mov    %rsp,%rdi
+ 423:	e8 00 00 00 00       	call   428 <x86_64_syscall_int80_stub+0x38>
+			424: R_X86_64_PLT32	mcsos_syscall_dispatch_frame-0x4
+ 428:	48 8b 44 24 38       	mov    0x38(%rsp),%rax
+ 42d:	48 83 c4 40          	add    $0x40,%rsp
+ 431:	48 cf                	iretq

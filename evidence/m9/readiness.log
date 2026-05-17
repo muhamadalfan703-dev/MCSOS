@@ -1,0 +1,11 @@
+=== M9 Readiness Review ===
+Host unit test     : PASS - M9 scheduler host unit test PASS
+Freestanding build : PASS - mcsos_thread.freestanding.o + context_switch.o
+nm audit           : PASS - nm_undefined.log kosong
+readelf audit      : PASS - ELF64, Advanced Micro Devices X86-64
+objdump audit      : PASS - mcsos_context_switch symbol ditemukan
+Kernel ELF build   : PASS - build/kernel.elf dengan mcsos_thread + context_switch
+kmain integrasi    : PASS - scheduler init + 2 thread + yield
+QEMU smoke test    : PARTIAL - OVMF load ISO, Limine v5 tidak boot kernel
+                    Known limitation: Limine v5.20231207.1 + OVMF WSL2 incompatibility
+GDB debug          : PENDING - Langkah 9

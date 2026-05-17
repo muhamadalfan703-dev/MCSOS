@@ -5,5 +5,5 @@
 
 typedef void (*x86_64_isr_handler_t)(void);
 extern x86_64_isr_handler_t x86_64_exception_stubs[32];
-
+extern void *x86_64_irq_stubs[16];
 #endif

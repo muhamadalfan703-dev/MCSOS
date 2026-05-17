@@ -35,13 +35,26 @@ void x86_64_idt_init(void) {
     }
 
     for (uint8_t vector = 0u; vector < 32u; ++vector) {
-        uint8_t gate_type = X86_64_IDT_GATE_INTERRUPT;
-        if (vector == 3u) {
-            gate_type = X86_64_IDT_GATE_TRAP;
-        }
-        x86_64_idt_set_gate(vector, (uint64_t)(uintptr_t)x86_64_exception_stubs[vector], gate_type);
+    uint8_t gate_type = X86_64_IDT_GATE_INTERRUPT;
+
+    if (vector == 3u) {
+        gate_type = X86_64_IDT_GATE_TRAP;
     }
 
+    x86_64_idt_set_gate(
+        vector,
+        (uint64_t)(uintptr_t)x86_64_exception_stubs[vector],
+        gate_type
+    );
+}
+
+for (uint8_t irq = 0u; irq < 16u; ++irq) {
+    x86_64_idt_set_gate(
+        (uint8_t)(32u + irq),
+        (uint64_t)(uintptr_t)x86_64_irq_stubs[irq],
+        X86_64_IDT_GATE_INTERRUPT
+    );
+}
     idtr.limit = (uint16_t)(sizeof(idt) - 1u);
     idtr.base = (uint64_t)(uintptr_t)&idt[0];
 

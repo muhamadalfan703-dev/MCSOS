@@ -102,3 +102,13 @@ clean:
 
 distclean: clean
 >rm -rf iso_root limine evidence
+OBJS := \
+$(BUILD)/boot.o \
+$(BUILD)/interrupts.o \
+$(BUILD)/serial.o \
+$(BUILD)/panic.o \
+$(BUILD)/idt.o \
+$(BUILD)/kernel.o \
+$(BUILD)/pic.o \
+$(BUILD)/pit.o
+

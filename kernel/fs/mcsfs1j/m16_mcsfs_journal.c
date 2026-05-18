@@ -6,6 +6,11 @@
 #include <stddef.h>
 #include <stdbool.h>
 
+/* M16 kernel log integration - callback dipasang oleh kernel, NULL di host test */
+static void (*m16_log_fn)(const char *msg) = (void *)0;
+void m16_set_log(void (*fn)(const char *msg)) { m16_log_fn = fn; }
+static void m16_log(const char *msg) { if (m16_log_fn) m16_log_fn(msg); }
+
 #define M16_BLOCK_SIZE 512u
 #define M16_MAX_BLOCKS 128u
 #define M16_MAX_INODES 16u
@@ -299,12 +304,14 @@ int m16_journal_recover(struct m16_blockdev *dev) {
         return rc;
     }
     if (h.magic == 0u && h.state == M16_J_EMPTY) {
+        m16_log("m16 journal: empty");
         return M16_E_OK;
     }
     if (h.magic != M16_JMAGIC || h.version != M16_VERSION || h.state != M16_J_COMMITTED || h.count > M16_JOURNAL_MAX_RECORDS) {
         return M16_E_CORRUPT;
     }
     if (m16_header_checksum(&h) != h.header_checksum) {
+        m16_log("m16 journal: corrupt");
         return M16_E_CORRUPT;
     }
     uint8_t payload[M16_BLOCK_SIZE];
@@ -331,6 +338,7 @@ int m16_journal_recover(struct m16_blockdev *dev) {
             return rc;
         }
     }
+    m16_log("m16 journal: replayed");
     return m16_journal_clear(dev);
 }
 

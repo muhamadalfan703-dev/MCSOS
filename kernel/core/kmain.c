@@ -7,6 +7,7 @@
 #include <mcsos/arch/idt.h>
 #include <mcsos/arch/pic.h>
 #include <mcsos/arch/pit.h>
+extern void m12_sync_selftest(void);
 extern uint8_t __kernel_start[];
 extern uint8_t __kernel_end[];
 
@@ -69,6 +70,8 @@ void kmain(void) {
         0
     );
 
+    m12_sync_selftest();
+    log_writeln("[M12] sync selftest passed");
     log_writeln("[M9] scheduler initialized");
 
     for (;;) {

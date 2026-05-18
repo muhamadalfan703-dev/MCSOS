@@ -1,27 +1,37 @@
-CC ?= clang
-CFLAGS_COMMON := -std=c17 -Wall -Wextra -Werror -Iinclude
-CFLAGS_KERNEL := $(CFLAGS_COMMON) -ffreestanding -fno-builtin -fno-stack-protector -mno-red-zone
-BUILD_DIR := build/m8
+CC := clang
+LD := ld.lld
+OBJDUMP ?= objdump
+READELF ?= readelf
+NM ?= nm
+SHA256SUM ?= sha256sum
 
-.PHONY: m8-clean m8-kmem-host-test m8-kmem-freestanding m8-audit m8-all
+BUILD := build/m9
+CFLAGS_HOST := -std=c17 -Wall -Wextra -Werror -DMCSOS_HOST_TEST -Iinclude
+CFLAGS_KERNEL := -target x86_64-unknown-none-elf -std=c17 -ffreestanding -fno-stack-protector -fno-pic -mno-red-zone -Wall -Wextra -Werror -Iinclude
+ASFLAGS_KERNEL := -target x86_64-unknown-none-elf -ffreestanding -fno-stack-protector -fno-pic -mno-red-zone
 
-m8-clean:
-	$(RM) -r $(BUILD_DIR)
+.PHONY: m9-all m9-host-test m9-freestanding m9-audit m9-clean
 
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
+m9-all: m9-host-test m9-freestanding m9-audit
 
-m8-kmem-freestanding: | $(BUILD_DIR)
-	$(CC) $(CFLAGS_KERNEL) -c kernel/mm/kmem.c -o $(BUILD_DIR)/kmem.freestanding.o
+$(BUILD):
+	mkdir -p $(BUILD)
 
-m8-kmem-host-test: | $(BUILD_DIR)
-	$(CC) $(CFLAGS_COMMON) tests/test_kmem.c kernel/mm/kmem.c -o $(BUILD_DIR)/test_kmem
-	./$(BUILD_DIR)/test_kmem | tee $(BUILD_DIR)/test_kmem.log
+m9-host-test: $(BUILD)
+	$(CC) $(CFLAGS_HOST) tests/test_scheduler.c kernel/mcsos_thread.c -o $(BUILD)/m9_host_test
+	$(BUILD)/m9_host_test | tee $(BUILD)/test_scheduler.log
 
-m8-audit: m8-kmem-freestanding
-	nm -u $(BUILD_DIR)/kmem.freestanding.o | tee $(BUILD_DIR)/nm_u.txt
-	test ! -s $(BUILD_DIR)/nm_u.txt
-	readelf -h $(BUILD_DIR)/kmem.freestanding.o > $(BUILD_DIR)/readelf_h.txt
-	objdump -dr $(BUILD_DIR)/kmem.freestanding.o > $(BUILD_DIR)/kmem.objdump.txt
+m9-freestanding: $(BUILD)
+	$(CC) $(CFLAGS_KERNEL) -c kernel/mcsos_thread.c -o $(BUILD)/mcsos_thread.freestanding.o
+	$(CC) $(ASFLAGS_KERNEL) -c arch/x86_64/context_switch.S -o $(BUILD)/context_switch.o
+	$(LD) -r $(BUILD)/mcsos_thread.freestanding.o $(BUILD)/context_switch.o -o $(BUILD)/m9_scheduler_combined.o
 
-m8-all: m8-kmem-host-test m8-audit
+m9-audit: m9-freestanding
+	$(NM) -u $(BUILD)/m9_scheduler_combined.o | tee $(BUILD)/nm_undefined.log
+	$(READELF) -h $(BUILD)/m9_scheduler_combined.o | tee $(BUILD)/readelf_header.log
+	$(OBJDUMP) -d $(BUILD)/m9_scheduler_combined.o | grep -E 'mcsos_context_switch|jmp|ret|hlt' | tee $(BUILD)/objdump_key.log
+	$(SHA256SUM) $(BUILD)/m9_host_test $(BUILD)/m9_scheduler_combined.o | tee $(BUILD)/sha256.log
+
+m9-clean:
+	rm -rf $(BUILD)
+

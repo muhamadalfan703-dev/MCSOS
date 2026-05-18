@@ -1,0 +1,1006 @@
+
+build/m14_block_layer.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <mcsos_blk_registry_reset>:
+   0:	55                   	push   %rbp
+   1:	48 89 e5             	mov    %rsp,%rbp
+   4:	0f 57 c0             	xorps  %xmm0,%xmm0
+   7:	0f 29 05 00 00 00 00 	movaps %xmm0,0x0(%rip)        # e <mcsos_blk_registry_reset+0xe>
+			a: R_X86_64_PC32	.bss-0x4
+   e:	0f 29 05 00 00 00 00 	movaps %xmm0,0x0(%rip)        # 15 <mcsos_blk_registry_reset+0x15>
+			11: R_X86_64_PC32	.bss+0xc
+  15:	0f 29 05 00 00 00 00 	movaps %xmm0,0x0(%rip)        # 1c <mcsos_blk_registry_reset+0x1c>
+			18: R_X86_64_PC32	.bss+0x1c
+  1c:	0f 29 05 00 00 00 00 	movaps %xmm0,0x0(%rip)        # 23 <mcsos_blk_registry_reset+0x23>
+			1f: R_X86_64_PC32	.bss+0x2c
+  23:	c7 05 00 00 00 00 00 	movl   $0x0,0x0(%rip)        # 2d <mcsos_blk_registry_reset+0x2d>
+  2a:	00 00 00 
+			25: R_X86_64_PC32	.bss+0x38
+  2d:	5d                   	pop    %rbp
+  2e:	c3                   	ret
+  2f:	90                   	nop
+
+0000000000000030 <mcsos_blk_register>:
+  30:	b8 01 00 00 00       	mov    $0x1,%eax
+  35:	48 85 ff             	test   %rdi,%rdi
+  38:	0f 84 94 00 00 00    	je     d2 <mcsos_blk_register+0xa2>
+  3e:	48 8b 4f 30          	mov    0x30(%rdi),%rcx
+  42:	48 85 c9             	test   %rcx,%rcx
+  45:	0f 84 87 00 00 00    	je     d2 <mcsos_blk_register+0xa2>
+  4b:	55                   	push   %rbp
+  4c:	48 89 e5             	mov    %rsp,%rbp
+  4f:	48 83 39 00          	cmpq   $0x0,(%rcx)
+  53:	74 7c                	je     d1 <mcsos_blk_register+0xa1>
+  55:	48 83 79 08 00       	cmpq   $0x0,0x8(%rcx)
+  5a:	74 75                	je     d1 <mcsos_blk_register+0xa1>
+  5c:	80 3f 00             	cmpb   $0x0,(%rdi)
+  5f:	74 70                	je     d1 <mcsos_blk_register+0xa1>
+  61:	48 83 7f 20 00       	cmpq   $0x0,0x20(%rdi)
+  66:	74 69                	je     d1 <mcsos_blk_register+0xa1>
+  68:	8b 4f 28             	mov    0x28(%rdi),%ecx
+  6b:	81 f9 00 02 00 00    	cmp    $0x200,%ecx
+  71:	72 5e                	jb     d1 <mcsos_blk_register+0xa1>
+  73:	89 ca                	mov    %ecx,%edx
+  75:	d1 ea                	shr    $1,%edx
+  77:	81 e2 55 55 55 55    	and    $0x55555555,%edx
+  7d:	29 d1                	sub    %edx,%ecx
+  7f:	89 ca                	mov    %ecx,%edx
+  81:	81 e2 33 33 33 33    	and    $0x33333333,%edx
+  87:	c1 e9 02             	shr    $0x2,%ecx
+  8a:	81 e1 33 33 33 33    	and    $0x33333333,%ecx
+  90:	01 d1                	add    %edx,%ecx
+  92:	89 ca                	mov    %ecx,%edx
+  94:	c1 ea 04             	shr    $0x4,%edx
+  97:	01 ca                	add    %ecx,%edx
+  99:	81 e2 0f 0f 0f 0f    	and    $0xf0f0f0f,%edx
+  9f:	69 ca 01 01 01 01    	imul   $0x1010101,%edx,%ecx
+  a5:	c1 e9 18             	shr    $0x18,%ecx
+  a8:	83 f9 01             	cmp    $0x1,%ecx
+  ab:	77 24                	ja     d1 <mcsos_blk_register+0xa1>
+  ad:	8b 0d 00 00 00 00    	mov    0x0(%rip),%ecx        # b3 <mcsos_blk_register+0x83>
+			af: R_X86_64_PC32	.bss+0x3c
+  b3:	b8 04 00 00 00       	mov    $0x4,%eax
+  b8:	48 83 f9 07          	cmp    $0x7,%rcx
+  bc:	77 13                	ja     d1 <mcsos_blk_register+0xa1>
+  be:	8d 41 01             	lea    0x1(%rcx),%eax
+  c1:	89 05 00 00 00 00    	mov    %eax,0x0(%rip)        # c7 <mcsos_blk_register+0x97>
+			c3: R_X86_64_PC32	.bss+0x3c
+  c7:	48 89 3c cd 00 00 00 	mov    %rdi,0x0(,%rcx,8)
+  ce:	00 
+			cb: R_X86_64_32S	.bss
+  cf:	31 c0                	xor    %eax,%eax
+  d1:	5d                   	pop    %rbp
+  d2:	c3                   	ret
+  d3:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+  da:	84 00 00 00 00 00 
+
+00000000000000e0 <mcsos_blk_get>:
+  e0:	55                   	push   %rbp
+  e1:	48 89 e5             	mov    %rsp,%rbp
+  e4:	39 3d 00 00 00 00    	cmp    %edi,0x0(%rip)        # ea <mcsos_blk_get+0xa>
+			e6: R_X86_64_PC32	.bss+0x3c
+  ea:	76 0c                	jbe    f8 <mcsos_blk_get+0x18>
+  ec:	89 f8                	mov    %edi,%eax
+  ee:	48 8b 04 c5 00 00 00 	mov    0x0(,%rax,8),%rax
+  f5:	00 
+			f2: R_X86_64_32S	.bss
+  f6:	5d                   	pop    %rbp
+  f7:	c3                   	ret
+  f8:	31 c0                	xor    %eax,%eax
+  fa:	5d                   	pop    %rbp
+  fb:	c3                   	ret
+  fc:	0f 1f 40 00          	nopl   0x0(%rax)
+
+0000000000000100 <mcsos_blk_count>:
+ 100:	55                   	push   %rbp
+ 101:	48 89 e5             	mov    %rsp,%rbp
+ 104:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 10a <mcsos_blk_count+0xa>
+			106: R_X86_64_PC32	.bss+0x3c
+ 10a:	5d                   	pop    %rbp
+ 10b:	c3                   	ret
+ 10c:	0f 1f 40 00          	nopl   0x0(%rax)
+
+0000000000000110 <mcsos_blk_read>:
+ 110:	55                   	push   %rbp
+ 111:	48 89 e5             	mov    %rsp,%rbp
+ 114:	b8 01 00 00 00       	mov    $0x1,%eax
+ 119:	85 d2                	test   %edx,%edx
+ 11b:	74 3a                	je     157 <mcsos_blk_read+0x47>
+ 11d:	48 85 ff             	test   %rdi,%rdi
+ 120:	74 35                	je     157 <mcsos_blk_read+0x47>
+ 122:	48 85 c9             	test   %rcx,%rcx
+ 125:	74 30                	je     157 <mcsos_blk_read+0x47>
+ 127:	4c 8b 47 30          	mov    0x30(%rdi),%r8
+ 12b:	4d 85 c0             	test   %r8,%r8
+ 12e:	74 27                	je     157 <mcsos_blk_read+0x47>
+ 130:	4c 8b 4f 20          	mov    0x20(%rdi),%r9
+ 134:	b8 02 00 00 00       	mov    $0x2,%eax
+ 139:	49 29 f1             	sub    %rsi,%r9
+ 13c:	76 19                	jbe    157 <mcsos_blk_read+0x47>
+ 13e:	41 89 d2             	mov    %edx,%r10d
+ 141:	4d 39 d1             	cmp    %r10,%r9
+ 144:	72 11                	jb     157 <mcsos_blk_read+0x47>
+ 146:	4d 8b 00             	mov    (%r8),%r8
+ 149:	b8 01 00 00 00       	mov    $0x1,%eax
+ 14e:	4d 85 c0             	test   %r8,%r8
+ 151:	74 04                	je     157 <mcsos_blk_read+0x47>
+ 153:	5d                   	pop    %rbp
+ 154:	41 ff e0             	jmp    *%r8
+ 157:	5d                   	pop    %rbp
+ 158:	c3                   	ret
+ 159:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+
+0000000000000160 <mcsos_blk_write>:
+ 160:	55                   	push   %rbp
+ 161:	48 89 e5             	mov    %rsp,%rbp
+ 164:	b8 01 00 00 00       	mov    $0x1,%eax
+ 169:	85 d2                	test   %edx,%edx
+ 16b:	74 3b                	je     1a8 <mcsos_blk_write+0x48>
+ 16d:	48 85 ff             	test   %rdi,%rdi
+ 170:	74 36                	je     1a8 <mcsos_blk_write+0x48>
+ 172:	48 85 c9             	test   %rcx,%rcx
+ 175:	74 31                	je     1a8 <mcsos_blk_write+0x48>
+ 177:	4c 8b 47 30          	mov    0x30(%rdi),%r8
+ 17b:	4d 85 c0             	test   %r8,%r8
+ 17e:	74 28                	je     1a8 <mcsos_blk_write+0x48>
+ 180:	4c 8b 4f 20          	mov    0x20(%rdi),%r9
+ 184:	b8 02 00 00 00       	mov    $0x2,%eax
+ 189:	49 29 f1             	sub    %rsi,%r9
+ 18c:	76 1a                	jbe    1a8 <mcsos_blk_write+0x48>
+ 18e:	41 89 d2             	mov    %edx,%r10d
+ 191:	4d 39 d1             	cmp    %r10,%r9
+ 194:	72 12                	jb     1a8 <mcsos_blk_write+0x48>
+ 196:	4d 8b 40 08          	mov    0x8(%r8),%r8
+ 19a:	b8 01 00 00 00       	mov    $0x1,%eax
+ 19f:	4d 85 c0             	test   %r8,%r8
+ 1a2:	74 04                	je     1a8 <mcsos_blk_write+0x48>
+ 1a4:	5d                   	pop    %rbp
+ 1a5:	41 ff e0             	jmp    *%r8
+ 1a8:	5d                   	pop    %rbp
+ 1a9:	c3                   	ret
+ 1aa:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+00000000000001b0 <mcsos_blk_flush>:
+ 1b0:	55                   	push   %rbp
+ 1b1:	48 89 e5             	mov    %rsp,%rbp
+ 1b4:	b8 01 00 00 00       	mov    $0x1,%eax
+ 1b9:	48 85 ff             	test   %rdi,%rdi
+ 1bc:	74 1d                	je     1db <mcsos_blk_flush+0x2b>
+ 1be:	48 8b 4f 30          	mov    0x30(%rdi),%rcx
+ 1c2:	48 85 c9             	test   %rcx,%rcx
+ 1c5:	74 14                	je     1db <mcsos_blk_flush+0x2b>
+ 1c7:	48 8b 41 10          	mov    0x10(%rcx),%rax
+ 1cb:	48 85 c0             	test   %rax,%rax
+ 1ce:	74 09                	je     1d9 <mcsos_blk_flush+0x29>
+ 1d0:	31 f6                	xor    %esi,%esi
+ 1d2:	31 d2                	xor    %edx,%edx
+ 1d4:	31 c9                	xor    %ecx,%ecx
+ 1d6:	5d                   	pop    %rbp
+ 1d7:	ff e0                	jmp    *%rax
+ 1d9:	31 c0                	xor    %eax,%eax
+ 1db:	5d                   	pop    %rbp
+ 1dc:	c3                   	ret
+ 1dd:	0f 1f 00             	nopl   (%rax)
+
+00000000000001e0 <mcsos_blk_copy_name_for_driver>:
+ 1e0:	48 85 f6             	test   %rsi,%rsi
+ 1e3:	74 64                	je     249 <mcsos_blk_copy_name_for_driver+0x69>
+ 1e5:	b8 03 00 00 00       	mov    $0x3,%eax
+ 1ea:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+ 1f0:	0f b6 4c 06 fd       	movzbl -0x3(%rsi,%rax,1),%ecx
+ 1f5:	84 c9                	test   %cl,%cl
+ 1f7:	74 35                	je     22e <mcsos_blk_copy_name_for_driver+0x4e>
+ 1f9:	88 4c 07 fd          	mov    %cl,-0x3(%rdi,%rax,1)
+ 1fd:	0f b6 4c 06 fe       	movzbl -0x2(%rsi,%rax,1),%ecx
+ 202:	84 c9                	test   %cl,%cl
+ 204:	74 2e                	je     234 <mcsos_blk_copy_name_for_driver+0x54>
+ 206:	88 4c 07 fe          	mov    %cl,-0x2(%rdi,%rax,1)
+ 20a:	0f b6 4c 06 ff       	movzbl -0x1(%rsi,%rax,1),%ecx
+ 20f:	84 c9                	test   %cl,%cl
+ 211:	74 27                	je     23a <mcsos_blk_copy_name_for_driver+0x5a>
+ 213:	88 4c 07 ff          	mov    %cl,-0x1(%rdi,%rax,1)
+ 217:	48 83 f8 1f          	cmp    $0x1f,%rax
+ 21b:	74 22                	je     23f <mcsos_blk_copy_name_for_driver+0x5f>
+ 21d:	0f b6 0c 06          	movzbl (%rsi,%rax,1),%ecx
+ 221:	84 c9                	test   %cl,%cl
+ 223:	74 1f                	je     244 <mcsos_blk_copy_name_for_driver+0x64>
+ 225:	88 0c 07             	mov    %cl,(%rdi,%rax,1)
+ 228:	48 83 c0 04          	add    $0x4,%rax
+ 22c:	eb c2                	jmp    1f0 <mcsos_blk_copy_name_for_driver+0x10>
+ 22e:	48 83 c0 fd          	add    $0xfffffffffffffffd,%rax
+ 232:	eb 10                	jmp    244 <mcsos_blk_copy_name_for_driver+0x64>
+ 234:	48 83 c0 fe          	add    $0xfffffffffffffffe,%rax
+ 238:	eb 0a                	jmp    244 <mcsos_blk_copy_name_for_driver+0x64>
+ 23a:	48 ff c8             	dec    %rax
+ 23d:	eb 05                	jmp    244 <mcsos_blk_copy_name_for_driver+0x64>
+ 23f:	b8 1f 00 00 00       	mov    $0x1f,%eax
+ 244:	89 c0                	mov    %eax,%eax
+ 246:	48 01 c7             	add    %rax,%rdi
+ 249:	55                   	push   %rbp
+ 24a:	48 89 e5             	mov    %rsp,%rbp
+ 24d:	c6 07 00             	movb   $0x0,(%rdi)
+ 250:	5d                   	pop    %rbp
+ 251:	c3                   	ret
+ 252:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+ 259:	00 00 00 
+ 25c:	0f 1f 40 00          	nopl   0x0(%rax)
+
+0000000000000260 <mcsos_ramblk_init>:
+ 260:	55                   	push   %rbp
+ 261:	48 89 e5             	mov    %rsp,%rbp
+ 264:	41 57                	push   %r15
+ 266:	41 56                	push   %r14
+ 268:	41 54                	push   %r12
+ 26a:	53                   	push   %rbx
+ 26b:	44 89 cb             	mov    %r9d,%ebx
+ 26e:	66 48 0f 6e c7       	movq   %rdi,%xmm0
+ 273:	66 48 0f 6e ce       	movq   %rsi,%xmm1
+ 278:	66 0f 6c c8          	punpcklqdq %xmm0,%xmm1
+ 27c:	66 48 0f 6e c2       	movq   %rdx,%xmm0
+ 281:	66 48 0f 6e d1       	movq   %rcx,%xmm2
+ 286:	66 0f 6c d0          	punpcklqdq %xmm0,%xmm2
+ 28a:	66 0f ef c0          	pxor   %xmm0,%xmm0
+ 28e:	8d 43 ff             	lea    -0x1(%rbx),%eax
+ 291:	44 21 c8             	and    %r9d,%eax
+ 294:	66 0f 76 d0          	pcmpeqd %xmm0,%xmm2
+ 298:	66 0f 76 c8          	pcmpeqd %xmm0,%xmm1
+ 29c:	66 0f 6f c1          	movdqa %xmm1,%xmm0
+ 2a0:	0f c6 c2 dd          	shufps $0xdd,%xmm2,%xmm0
+ 2a4:	0f c6 ca 88          	shufps $0x88,%xmm2,%xmm1
+ 2a8:	0f 54 c8             	andps  %xmm0,%xmm1
+ 2ab:	44 0f 50 c9          	movmskps %xmm1,%r9d
+ 2af:	41 09 c1             	or     %eax,%r9d
+ 2b2:	b8 01 00 00 00       	mov    $0x1,%eax
+ 2b7:	75 71                	jne    32a <mcsos_ramblk_init+0xca>
+ 2b9:	81 fb 00 02 00 00    	cmp    $0x200,%ebx
+ 2bf:	72 69                	jb     32a <mcsos_ramblk_init+0xca>
+ 2c1:	41 89 da             	mov    %ebx,%r10d
+ 2c4:	4d 39 c2             	cmp    %r8,%r10
+ 2c7:	77 61                	ja     32a <mcsos_ramblk_init+0xca>
+ 2c9:	49 89 d1             	mov    %rdx,%r9
+ 2cc:	4c 89 c0             	mov    %r8,%rax
+ 2cf:	48 c1 e8 20          	shr    $0x20,%rax
+ 2d3:	74 0d                	je     2e2 <mcsos_ramblk_init+0x82>
+ 2d5:	4c 89 c0             	mov    %r8,%rax
+ 2d8:	31 d2                	xor    %edx,%edx
+ 2da:	49 f7 f2             	div    %r10
+ 2dd:	49 89 c6             	mov    %rax,%r14
+ 2e0:	eb 0b                	jmp    2ed <mcsos_ramblk_init+0x8d>
+ 2e2:	44 89 c0             	mov    %r8d,%eax
+ 2e5:	31 d2                	xor    %edx,%edx
+ 2e7:	41 f7 f2             	div    %r10d
+ 2ea:	41 89 c6             	mov    %eax,%r14d
+ 2ed:	48 85 d2             	test   %rdx,%rdx
+ 2f0:	b8 01 00 00 00       	mov    $0x1,%eax
+ 2f5:	75 33                	jne    32a <mcsos_ramblk_init+0xca>
+ 2f7:	48 89 0e             	mov    %rcx,(%rsi)
+ 2fa:	4c 89 46 08          	mov    %r8,0x8(%rsi)
+ 2fe:	49 89 ff             	mov    %rdi,%r15
+ 301:	49 89 f4             	mov    %rsi,%r12
+ 304:	4c 89 ce             	mov    %r9,%rsi
+ 307:	e8 00 00 00 00       	call   30c <mcsos_ramblk_init+0xac>
+			308: R_X86_64_PLT32	mcsos_blk_copy_name_for_driver-0x4
+ 30c:	41 89 5f 28          	mov    %ebx,0x28(%r15)
+ 310:	4d 89 77 20          	mov    %r14,0x20(%r15)
+ 314:	41 c7 47 2c 00 00 00 	movl   $0x0,0x2c(%r15)
+ 31b:	00 
+ 31c:	49 c7 47 30 00 00 00 	movq   $0x0,0x30(%r15)
+ 323:	00 
+			320: R_X86_64_32S	.rodata
+ 324:	4d 89 67 38          	mov    %r12,0x38(%r15)
+ 328:	31 c0                	xor    %eax,%eax
+ 32a:	5b                   	pop    %rbx
+ 32b:	41 5c                	pop    %r12
+ 32d:	41 5e                	pop    %r14
+ 32f:	41 5f                	pop    %r15
+ 331:	5d                   	pop    %rbp
+ 332:	c3                   	ret
+ 333:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 33a:	84 00 00 00 00 00 
+
+0000000000000340 <mcsos_ramblk_read>:
+ 340:	b8 01 00 00 00       	mov    $0x1,%eax
+ 345:	48 85 ff             	test   %rdi,%rdi
+ 348:	0f 84 ea 00 00 00    	je     438 <mcsos_ramblk_read+0xf8>
+ 34e:	48 85 c9             	test   %rcx,%rcx
+ 351:	0f 84 e1 00 00 00    	je     438 <mcsos_ramblk_read+0xf8>
+ 357:	4c 8b 47 38          	mov    0x38(%rdi),%r8
+ 35b:	4d 85 c0             	test   %r8,%r8
+ 35e:	0f 84 d4 00 00 00    	je     438 <mcsos_ramblk_read+0xf8>
+ 364:	55                   	push   %rbp
+ 365:	48 89 e5             	mov    %rsp,%rbp
+ 368:	8b 7f 28             	mov    0x28(%rdi),%edi
+ 36b:	48 0f af f7          	imul   %rdi,%rsi
+ 36f:	4d 8b 48 08          	mov    0x8(%r8),%r9
+ 373:	b8 02 00 00 00       	mov    $0x2,%eax
+ 378:	49 29 f1             	sub    %rsi,%r9
+ 37b:	0f 82 b6 00 00 00    	jb     437 <mcsos_ramblk_read+0xf7>
+ 381:	89 d2                	mov    %edx,%edx
+ 383:	48 0f af fa          	imul   %rdx,%rdi
+ 387:	4c 39 cf             	cmp    %r9,%rdi
+ 38a:	0f 87 a7 00 00 00    	ja     437 <mcsos_ramblk_read+0xf7>
+ 390:	48 85 ff             	test   %rdi,%rdi
+ 393:	0f 84 9c 00 00 00    	je     435 <mcsos_ramblk_read+0xf5>
+ 399:	49 8b 10             	mov    (%r8),%rdx
+ 39c:	4c 8d 04 32          	lea    (%rdx,%rsi,1),%r8
+ 3a0:	48 83 ff 08          	cmp    $0x8,%rdi
+ 3a4:	72 10                	jb     3b6 <mcsos_ramblk_read+0x76>
+ 3a6:	48 89 c8             	mov    %rcx,%rax
+ 3a9:	4c 29 c0             	sub    %r8,%rax
+ 3ac:	48 83 f8 20          	cmp    $0x20,%rax
+ 3b0:	0f 83 83 00 00 00    	jae    439 <mcsos_ramblk_read+0xf9>
+ 3b6:	45 31 c9             	xor    %r9d,%r9d
+ 3b9:	48 89 f8             	mov    %rdi,%rax
+ 3bc:	4d 89 ca             	mov    %r9,%r10
+ 3bf:	48 83 e0 03          	and    $0x3,%rax
+ 3c3:	74 1c                	je     3e1 <mcsos_ramblk_read+0xa1>
+ 3c5:	4d 89 ca             	mov    %r9,%r10
+ 3c8:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+ 3cf:	00 
+ 3d0:	47 0f b6 1c 10       	movzbl (%r8,%r10,1),%r11d
+ 3d5:	46 88 1c 11          	mov    %r11b,(%rcx,%r10,1)
+ 3d9:	49 ff c2             	inc    %r10
+ 3dc:	48 ff c8             	dec    %rax
+ 3df:	75 ef                	jne    3d0 <mcsos_ramblk_read+0x90>
+ 3e1:	49 29 f9             	sub    %rdi,%r9
+ 3e4:	31 c0                	xor    %eax,%eax
+ 3e6:	49 83 f9 fc          	cmp    $0xfffffffffffffffc,%r9
+ 3ea:	77 4b                	ja     437 <mcsos_ramblk_read+0xf7>
+ 3ec:	48 01 f2             	add    %rsi,%rdx
+ 3ef:	48 83 c2 03          	add    $0x3,%rdx
+ 3f3:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 3fa:	84 00 00 00 00 00 
+ 400:	42 0f b6 74 12 fd    	movzbl -0x3(%rdx,%r10,1),%esi
+ 406:	42 88 34 11          	mov    %sil,(%rcx,%r10,1)
+ 40a:	42 0f b6 74 12 fe    	movzbl -0x2(%rdx,%r10,1),%esi
+ 410:	42 88 74 11 01       	mov    %sil,0x1(%rcx,%r10,1)
+ 415:	42 0f b6 74 12 ff    	movzbl -0x1(%rdx,%r10,1),%esi
+ 41b:	42 88 74 11 02       	mov    %sil,0x2(%rcx,%r10,1)
+ 420:	42 0f b6 34 12       	movzbl (%rdx,%r10,1),%esi
+ 425:	42 88 74 11 03       	mov    %sil,0x3(%rcx,%r10,1)
+ 42a:	49 83 c2 04          	add    $0x4,%r10
+ 42e:	4c 39 d7             	cmp    %r10,%rdi
+ 431:	75 cd                	jne    400 <mcsos_ramblk_read+0xc0>
+ 433:	eb 02                	jmp    437 <mcsos_ramblk_read+0xf7>
+ 435:	31 c0                	xor    %eax,%eax
+ 437:	5d                   	pop    %rbp
+ 438:	c3                   	ret
+ 439:	48 83 ff 20          	cmp    $0x20,%rdi
+ 43d:	73 05                	jae    444 <mcsos_ramblk_read+0x104>
+ 43f:	45 31 c9             	xor    %r9d,%r9d
+ 442:	eb 4c                	jmp    490 <mcsos_ramblk_read+0x150>
+ 444:	49 89 f9             	mov    %rdi,%r9
+ 447:	49 83 e1 e0          	and    $0xffffffffffffffe0,%r9
+ 44b:	48 8d 04 16          	lea    (%rsi,%rdx,1),%rax
+ 44f:	48 83 c0 10          	add    $0x10,%rax
+ 453:	45 31 d2             	xor    %r10d,%r10d
+ 456:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+ 45d:	00 00 00 
+ 460:	42 0f 10 44 10 f0    	movups -0x10(%rax,%r10,1),%xmm0
+ 466:	42 0f 10 0c 10       	movups (%rax,%r10,1),%xmm1
+ 46b:	42 0f 11 04 11       	movups %xmm0,(%rcx,%r10,1)
+ 470:	42 0f 11 4c 11 10    	movups %xmm1,0x10(%rcx,%r10,1)
+ 476:	49 83 c2 20          	add    $0x20,%r10
+ 47a:	4d 39 d1             	cmp    %r10,%r9
+ 47d:	75 e1                	jne    460 <mcsos_ramblk_read+0x120>
+ 47f:	31 c0                	xor    %eax,%eax
+ 481:	4c 39 cf             	cmp    %r9,%rdi
+ 484:	74 b1                	je     437 <mcsos_ramblk_read+0xf7>
+ 486:	40 f6 c7 18          	test   $0x18,%dil
+ 48a:	0f 84 29 ff ff ff    	je     3b9 <mcsos_ramblk_read+0x79>
+ 490:	4c 89 c8             	mov    %r9,%rax
+ 493:	49 89 f9             	mov    %rdi,%r9
+ 496:	49 83 e1 f8          	and    $0xfffffffffffffff8,%r9
+ 49a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+ 4a0:	4d 8b 14 00          	mov    (%r8,%rax,1),%r10
+ 4a4:	4c 89 14 01          	mov    %r10,(%rcx,%rax,1)
+ 4a8:	48 83 c0 08          	add    $0x8,%rax
+ 4ac:	49 39 c1             	cmp    %rax,%r9
+ 4af:	75 ef                	jne    4a0 <mcsos_ramblk_read+0x160>
+ 4b1:	31 c0                	xor    %eax,%eax
+ 4b3:	4c 39 cf             	cmp    %r9,%rdi
+ 4b6:	0f 84 7b ff ff ff    	je     437 <mcsos_ramblk_read+0xf7>
+ 4bc:	e9 f8 fe ff ff       	jmp    3b9 <mcsos_ramblk_read+0x79>
+ 4c1:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 4c8:	0f 1f 84 00 00 00 00 
+ 4cf:	00 
+
+00000000000004d0 <mcsos_ramblk_write>:
+ 4d0:	b8 01 00 00 00       	mov    $0x1,%eax
+ 4d5:	48 85 ff             	test   %rdi,%rdi
+ 4d8:	0f 84 ea 00 00 00    	je     5c8 <mcsos_ramblk_write+0xf8>
+ 4de:	48 85 c9             	test   %rcx,%rcx
+ 4e1:	0f 84 e1 00 00 00    	je     5c8 <mcsos_ramblk_write+0xf8>
+ 4e7:	4c 8b 47 38          	mov    0x38(%rdi),%r8
+ 4eb:	4d 85 c0             	test   %r8,%r8
+ 4ee:	0f 84 d4 00 00 00    	je     5c8 <mcsos_ramblk_write+0xf8>
+ 4f4:	55                   	push   %rbp
+ 4f5:	48 89 e5             	mov    %rsp,%rbp
+ 4f8:	8b 7f 28             	mov    0x28(%rdi),%edi
+ 4fb:	48 0f af f7          	imul   %rdi,%rsi
+ 4ff:	4d 8b 48 08          	mov    0x8(%r8),%r9
+ 503:	b8 02 00 00 00       	mov    $0x2,%eax
+ 508:	49 29 f1             	sub    %rsi,%r9
+ 50b:	0f 82 b6 00 00 00    	jb     5c7 <mcsos_ramblk_write+0xf7>
+ 511:	89 d2                	mov    %edx,%edx
+ 513:	48 0f af fa          	imul   %rdx,%rdi
+ 517:	4c 39 cf             	cmp    %r9,%rdi
+ 51a:	0f 87 a7 00 00 00    	ja     5c7 <mcsos_ramblk_write+0xf7>
+ 520:	48 85 ff             	test   %rdi,%rdi
+ 523:	0f 84 9c 00 00 00    	je     5c5 <mcsos_ramblk_write+0xf5>
+ 529:	49 8b 10             	mov    (%r8),%rdx
+ 52c:	4c 8d 04 32          	lea    (%rdx,%rsi,1),%r8
+ 530:	48 83 ff 08          	cmp    $0x8,%rdi
+ 534:	72 10                	jb     546 <mcsos_ramblk_write+0x76>
+ 536:	4c 89 c0             	mov    %r8,%rax
+ 539:	48 29 c8             	sub    %rcx,%rax
+ 53c:	48 83 f8 20          	cmp    $0x20,%rax
+ 540:	0f 83 83 00 00 00    	jae    5c9 <mcsos_ramblk_write+0xf9>
+ 546:	45 31 c9             	xor    %r9d,%r9d
+ 549:	48 89 f8             	mov    %rdi,%rax
+ 54c:	4d 89 ca             	mov    %r9,%r10
+ 54f:	48 83 e0 03          	and    $0x3,%rax
+ 553:	74 1c                	je     571 <mcsos_ramblk_write+0xa1>
+ 555:	4d 89 ca             	mov    %r9,%r10
+ 558:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+ 55f:	00 
+ 560:	46 0f b6 1c 11       	movzbl (%rcx,%r10,1),%r11d
+ 565:	47 88 1c 10          	mov    %r11b,(%r8,%r10,1)
+ 569:	49 ff c2             	inc    %r10
+ 56c:	48 ff c8             	dec    %rax
+ 56f:	75 ef                	jne    560 <mcsos_ramblk_write+0x90>
+ 571:	49 29 f9             	sub    %rdi,%r9
+ 574:	31 c0                	xor    %eax,%eax
+ 576:	49 83 f9 fc          	cmp    $0xfffffffffffffffc,%r9
+ 57a:	77 4b                	ja     5c7 <mcsos_ramblk_write+0xf7>
+ 57c:	48 01 f2             	add    %rsi,%rdx
+ 57f:	48 83 c2 03          	add    $0x3,%rdx
+ 583:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 58a:	84 00 00 00 00 00 
+ 590:	42 0f b6 34 11       	movzbl (%rcx,%r10,1),%esi
+ 595:	42 88 74 12 fd       	mov    %sil,-0x3(%rdx,%r10,1)
+ 59a:	42 0f b6 74 11 01    	movzbl 0x1(%rcx,%r10,1),%esi
+ 5a0:	42 88 74 12 fe       	mov    %sil,-0x2(%rdx,%r10,1)
+ 5a5:	42 0f b6 74 11 02    	movzbl 0x2(%rcx,%r10,1),%esi
+ 5ab:	42 88 74 12 ff       	mov    %sil,-0x1(%rdx,%r10,1)
+ 5b0:	42 0f b6 74 11 03    	movzbl 0x3(%rcx,%r10,1),%esi
+ 5b6:	42 88 34 12          	mov    %sil,(%rdx,%r10,1)
+ 5ba:	49 83 c2 04          	add    $0x4,%r10
+ 5be:	4c 39 d7             	cmp    %r10,%rdi
+ 5c1:	75 cd                	jne    590 <mcsos_ramblk_write+0xc0>
+ 5c3:	eb 02                	jmp    5c7 <mcsos_ramblk_write+0xf7>
+ 5c5:	31 c0                	xor    %eax,%eax
+ 5c7:	5d                   	pop    %rbp
+ 5c8:	c3                   	ret
+ 5c9:	48 83 ff 20          	cmp    $0x20,%rdi
+ 5cd:	73 05                	jae    5d4 <mcsos_ramblk_write+0x104>
+ 5cf:	45 31 c9             	xor    %r9d,%r9d
+ 5d2:	eb 4c                	jmp    620 <mcsos_ramblk_write+0x150>
+ 5d4:	49 89 f9             	mov    %rdi,%r9
+ 5d7:	49 83 e1 e0          	and    $0xffffffffffffffe0,%r9
+ 5db:	48 8d 04 16          	lea    (%rsi,%rdx,1),%rax
+ 5df:	48 83 c0 10          	add    $0x10,%rax
+ 5e3:	45 31 d2             	xor    %r10d,%r10d
+ 5e6:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+ 5ed:	00 00 00 
+ 5f0:	42 0f 10 04 11       	movups (%rcx,%r10,1),%xmm0
+ 5f5:	42 0f 10 4c 11 10    	movups 0x10(%rcx,%r10,1),%xmm1
+ 5fb:	42 0f 11 44 10 f0    	movups %xmm0,-0x10(%rax,%r10,1)
+ 601:	42 0f 11 0c 10       	movups %xmm1,(%rax,%r10,1)
+ 606:	49 83 c2 20          	add    $0x20,%r10
+ 60a:	4d 39 d1             	cmp    %r10,%r9
+ 60d:	75 e1                	jne    5f0 <mcsos_ramblk_write+0x120>
+ 60f:	31 c0                	xor    %eax,%eax
+ 611:	4c 39 cf             	cmp    %r9,%rdi
+ 614:	74 b1                	je     5c7 <mcsos_ramblk_write+0xf7>
+ 616:	40 f6 c7 18          	test   $0x18,%dil
+ 61a:	0f 84 29 ff ff ff    	je     549 <mcsos_ramblk_write+0x79>
+ 620:	4c 89 c8             	mov    %r9,%rax
+ 623:	49 89 f9             	mov    %rdi,%r9
+ 626:	49 83 e1 f8          	and    $0xfffffffffffffff8,%r9
+ 62a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+ 630:	4c 8b 14 01          	mov    (%rcx,%rax,1),%r10
+ 634:	4d 89 14 00          	mov    %r10,(%r8,%rax,1)
+ 638:	48 83 c0 08          	add    $0x8,%rax
+ 63c:	49 39 c1             	cmp    %rax,%r9
+ 63f:	75 ef                	jne    630 <mcsos_ramblk_write+0x160>
+ 641:	31 c0                	xor    %eax,%eax
+ 643:	4c 39 cf             	cmp    %r9,%rdi
+ 646:	0f 84 7b ff ff ff    	je     5c7 <mcsos_ramblk_write+0xf7>
+ 64c:	e9 f8 fe ff ff       	jmp    549 <mcsos_ramblk_write+0x79>
+ 651:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 658:	0f 1f 84 00 00 00 00 
+ 65f:	00 
+
+0000000000000660 <mcsos_ramblk_flush>:
+ 660:	55                   	push   %rbp
+ 661:	48 89 e5             	mov    %rsp,%rbp
+ 664:	31 c0                	xor    %eax,%eax
+ 666:	5d                   	pop    %rbp
+ 667:	c3                   	ret
+ 668:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+ 66f:	00 
+
+0000000000000670 <mcsos_bcache_init>:
+ 670:	55                   	push   %rbp
+ 671:	48 89 e5             	mov    %rsp,%rbp
+ 674:	b8 01 00 00 00       	mov    $0x1,%eax
+ 679:	45 85 c0             	test   %r8d,%r8d
+ 67c:	74 71                	je     6ef <mcsos_bcache_init+0x7f>
+ 67e:	85 d2                	test   %edx,%edx
+ 680:	74 6d                	je     6ef <mcsos_bcache_init+0x7f>
+ 682:	48 85 ff             	test   %rdi,%rdi
+ 685:	74 68                	je     6ef <mcsos_bcache_init+0x7f>
+ 687:	48 85 f6             	test   %rsi,%rsi
+ 68a:	74 63                	je     6ef <mcsos_bcache_init+0x7f>
+ 68c:	48 85 c9             	test   %rcx,%rcx
+ 68f:	74 5e                	je     6ef <mcsos_bcache_init+0x7f>
+ 691:	48 89 37             	mov    %rsi,(%rdi)
+ 694:	89 57 08             	mov    %edx,0x8(%rdi)
+ 697:	48 89 4f 10          	mov    %rcx,0x10(%rdi)
+ 69b:	44 89 47 18          	mov    %r8d,0x18(%rdi)
+ 69f:	48 c7 47 20 00 00 00 	movq   $0x0,0x20(%rdi)
+ 6a6:	00 
+ 6a7:	44 89 c7             	mov    %r8d,%edi
+ 6aa:	89 d2                	mov    %edx,%edx
+ 6ac:	48 c1 e2 05          	shl    $0x5,%rdx
+ 6b0:	31 c0                	xor    %eax,%eax
+ 6b2:	45 31 c9             	xor    %r9d,%r9d
+ 6b5:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+ 6bc:	00 00 00 00 
+ 6c0:	4a 89 4c 0e 08       	mov    %rcx,0x8(%rsi,%r9,1)
+ 6c5:	46 89 44 0e 18       	mov    %r8d,0x18(%rsi,%r9,1)
+ 6ca:	4a c7 44 0e 10 00 00 	movq   $0x0,0x10(%rsi,%r9,1)
+ 6d1:	00 00 
+ 6d3:	66 42 c7 44 0e 1c 00 	movw   $0x0,0x1c(%rsi,%r9,1)
+ 6da:	00 
+ 6db:	4a c7 04 0e 00 00 00 	movq   $0x0,(%rsi,%r9,1)
+ 6e2:	00 
+ 6e3:	48 01 f9             	add    %rdi,%rcx
+ 6e6:	49 83 c1 20          	add    $0x20,%r9
+ 6ea:	4c 39 ca             	cmp    %r9,%rdx
+ 6ed:	75 d1                	jne    6c0 <mcsos_bcache_init+0x50>
+ 6ef:	5d                   	pop    %rbp
+ 6f0:	c3                   	ret
+ 6f1:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 6f8:	0f 1f 84 00 00 00 00 
+ 6ff:	00 
+
+0000000000000700 <mcsos_bcache_read>:
+ 700:	b8 01 00 00 00       	mov    $0x1,%eax
+ 705:	48 85 ff             	test   %rdi,%rdi
+ 708:	0f 84 78 01 00 00    	je     886 <mcsos_bcache_read+0x186>
+ 70e:	48 85 f6             	test   %rsi,%rsi
+ 711:	0f 84 6f 01 00 00    	je     886 <mcsos_bcache_read+0x186>
+ 717:	48 85 c9             	test   %rcx,%rcx
+ 71a:	0f 84 66 01 00 00    	je     886 <mcsos_bcache_read+0x186>
+ 720:	44 8b 4f 18          	mov    0x18(%rdi),%r9d
+ 724:	44 3b 4e 28          	cmp    0x28(%rsi),%r9d
+ 728:	0f 85 58 01 00 00    	jne    886 <mcsos_bcache_read+0x186>
+ 72e:	44 8b 47 08          	mov    0x8(%rdi),%r8d
+ 732:	4d 85 c0             	test   %r8,%r8
+ 735:	0f 84 4b 01 00 00    	je     886 <mcsos_bcache_read+0x186>
+ 73b:	55                   	push   %rbp
+ 73c:	48 89 e5             	mov    %rsp,%rbp
+ 73f:	41 57                	push   %r15
+ 741:	41 56                	push   %r14
+ 743:	41 55                	push   %r13
+ 745:	41 54                	push   %r12
+ 747:	53                   	push   %rbx
+ 748:	50                   	push   %rax
+ 749:	4c 8b 37             	mov    (%rdi),%r14
+ 74c:	4d 89 c2             	mov    %r8,%r10
+ 74f:	49 c1 e2 05          	shl    $0x5,%r10
+ 753:	31 c0                	xor    %eax,%eax
+ 755:	eb 12                	jmp    769 <mcsos_bcache_read+0x69>
+ 757:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+ 75e:	00 00 
+ 760:	48 83 c0 20          	add    $0x20,%rax
+ 764:	49 39 c2             	cmp    %rax,%r10
+ 767:	74 28                	je     791 <mcsos_bcache_read+0x91>
+ 769:	41 80 7c 06 1c 00    	cmpb   $0x0,0x1c(%r14,%rax,1)
+ 76f:	74 ef                	je     760 <mcsos_bcache_read+0x60>
+ 771:	49 39 34 06          	cmp    %rsi,(%r14,%rax,1)
+ 775:	75 e9                	jne    760 <mcsos_bcache_read+0x60>
+ 777:	49 39 54 06 10       	cmp    %rdx,0x10(%r14,%rax,1)
+ 77c:	75 e2                	jne    760 <mcsos_bcache_read+0x60>
+ 77e:	49 01 c6             	add    %rax,%r14
+ 781:	45 85 c9             	test   %r9d,%r9d
+ 784:	0f 85 1c 01 00 00    	jne    8a6 <mcsos_bcache_read+0x1a6>
+ 78a:	31 c0                	xor    %eax,%eax
+ 78c:	e9 e7 00 00 00       	jmp    878 <mcsos_bcache_read+0x178>
+ 791:	49 89 d4             	mov    %rdx,%r12
+ 794:	48 8b 47 20          	mov    0x20(%rdi),%rax
+ 798:	48 89 c2             	mov    %rax,%rdx
+ 79b:	48 c1 ea 20          	shr    $0x20,%rdx
+ 79f:	48 89 4d d0          	mov    %rcx,-0x30(%rbp)
+ 7a3:	74 0a                	je     7af <mcsos_bcache_read+0xaf>
+ 7a5:	31 d2                	xor    %edx,%edx
+ 7a7:	49 f7 f0             	div    %r8
+ 7aa:	48 89 d3             	mov    %rdx,%rbx
+ 7ad:	eb 07                	jmp    7b6 <mcsos_bcache_read+0xb6>
+ 7af:	31 d2                	xor    %edx,%edx
+ 7b1:	41 f7 f0             	div    %r8d
+ 7b4:	89 d3                	mov    %edx,%ebx
+ 7b6:	31 c9                	xor    %ecx,%ecx
+ 7b8:	45 89 c1             	mov    %r8d,%r9d
+ 7bb:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+ 7c0:	8d 04 19             	lea    (%rcx,%rbx,1),%eax
+ 7c3:	31 d2                	xor    %edx,%edx
+ 7c5:	41 f7 f0             	div    %r8d
+ 7c8:	48 89 d0             	mov    %rdx,%rax
+ 7cb:	48 c1 e0 05          	shl    $0x5,%rax
+ 7cf:	41 80 7c 06 1c 00    	cmpb   $0x0,0x1c(%r14,%rax,1)
+ 7d5:	74 67                	je     83e <mcsos_bcache_read+0x13e>
+ 7d7:	ff c1                	inc    %ecx
+ 7d9:	41 ff c9             	dec    %r9d
+ 7dc:	75 e2                	jne    7c0 <mcsos_bcache_read+0xc0>
+ 7de:	8d 43 01             	lea    0x1(%rbx),%eax
+ 7e1:	48 89 47 20          	mov    %rax,0x20(%rdi)
+ 7e5:	48 c1 e3 05          	shl    $0x5,%rbx
+ 7e9:	41 80 7c 1e 1c 00    	cmpb   $0x0,0x1c(%r14,%rbx,1)
+ 7ef:	74 5e                	je     84f <mcsos_bcache_read+0x14f>
+ 7f1:	41 80 7c 1e 1d 00    	cmpb   $0x0,0x1d(%r14,%rbx,1)
+ 7f7:	74 56                	je     84f <mcsos_bcache_read+0x14f>
+ 7f9:	49 8d 04 1e          	lea    (%r14,%rbx,1),%rax
+ 7fd:	48 8b 00             	mov    (%rax),%rax
+ 800:	49 8b 4c 1e 08       	mov    0x8(%r14,%rbx,1),%rcx
+ 805:	49 8b 54 1e 10       	mov    0x10(%r14,%rbx,1),%rdx
+ 80a:	49 89 fd             	mov    %rdi,%r13
+ 80d:	48 89 c7             	mov    %rax,%rdi
+ 810:	49 89 f7             	mov    %rsi,%r15
+ 813:	48 89 d6             	mov    %rdx,%rsi
+ 816:	ba 01 00 00 00       	mov    $0x1,%edx
+ 81b:	e8 00 00 00 00       	call   820 <mcsos_bcache_read+0x120>
+			81c: R_X86_64_PLT32	mcsos_blk_write-0x4
+ 820:	85 c0                	test   %eax,%eax
+ 822:	75 54                	jne    878 <mcsos_bcache_read+0x178>
+ 824:	4c 89 fe             	mov    %r15,%rsi
+ 827:	4c 89 ef             	mov    %r13,%rdi
+ 82a:	4c 89 e2             	mov    %r12,%rdx
+ 82d:	49 8d 04 1e          	lea    (%r14,%rbx,1),%rax
+ 831:	48 83 c0 1d          	add    $0x1d,%rax
+ 835:	c6 00 00             	movb   $0x0,(%rax)
+ 838:	4d 8b 75 00          	mov    0x0(%r13),%r14
+ 83c:	eb 14                	jmp    852 <mcsos_bcache_read+0x152>
+ 83e:	ff c2                	inc    %edx
+ 840:	49 89 fd             	mov    %rdi,%r13
+ 843:	48 89 57 20          	mov    %rdx,0x20(%rdi)
+ 847:	49 01 c6             	add    %rax,%r14
+ 84a:	4c 89 e2             	mov    %r12,%rdx
+ 84d:	eb 09                	jmp    858 <mcsos_bcache_read+0x158>
+ 84f:	4c 89 e2             	mov    %r12,%rdx
+ 852:	49 89 fd             	mov    %rdi,%r13
+ 855:	49 01 de             	add    %rbx,%r14
+ 858:	49 8b 4e 08          	mov    0x8(%r14),%rcx
+ 85c:	48 89 f3             	mov    %rsi,%rbx
+ 85f:	48 89 f7             	mov    %rsi,%rdi
+ 862:	48 89 d6             	mov    %rdx,%rsi
+ 865:	ba 01 00 00 00       	mov    $0x1,%edx
+ 86a:	e8 00 00 00 00       	call   86f <mcsos_bcache_read+0x16f>
+			86b: R_X86_64_PLT32	mcsos_blk_read-0x4
+ 86f:	85 c0                	test   %eax,%eax
+ 871:	74 14                	je     887 <mcsos_bcache_read+0x187>
+ 873:	41 c6 46 1c 00       	movb   $0x0,0x1c(%r14)
+ 878:	48 83 c4 08          	add    $0x8,%rsp
+ 87c:	5b                   	pop    %rbx
+ 87d:	41 5c                	pop    %r12
+ 87f:	41 5d                	pop    %r13
+ 881:	41 5e                	pop    %r14
+ 883:	41 5f                	pop    %r15
+ 885:	5d                   	pop    %rbp
+ 886:	c3                   	ret
+ 887:	49 89 1e             	mov    %rbx,(%r14)
+ 88a:	4d 89 66 10          	mov    %r12,0x10(%r14)
+ 88e:	66 41 c7 46 1c 01 00 	movw   $0x1,0x1c(%r14)
+ 895:	45 8b 4d 18          	mov    0x18(%r13),%r9d
+ 899:	48 8b 4d d0          	mov    -0x30(%rbp),%rcx
+ 89d:	45 85 c9             	test   %r9d,%r9d
+ 8a0:	0f 84 e4 fe ff ff    	je     78a <mcsos_bcache_read+0x8a>
+ 8a6:	49 8b 56 08          	mov    0x8(%r14),%rdx
+ 8aa:	44 89 ce             	mov    %r9d,%esi
+ 8ad:	31 ff                	xor    %edi,%edi
+ 8af:	83 fe 08             	cmp    $0x8,%esi
+ 8b2:	72 68                	jb     91c <mcsos_bcache_read+0x21c>
+ 8b4:	48 89 c8             	mov    %rcx,%rax
+ 8b7:	48 29 d0             	sub    %rdx,%rax
+ 8ba:	48 83 f8 20          	cmp    $0x20,%rax
+ 8be:	72 5c                	jb     91c <mcsos_bcache_read+0x21c>
+ 8c0:	83 fe 20             	cmp    $0x20,%esi
+ 8c3:	73 04                	jae    8c9 <mcsos_bcache_read+0x1c9>
+ 8c5:	31 ff                	xor    %edi,%edi
+ 8c7:	eb 2f                	jmp    8f8 <mcsos_bcache_read+0x1f8>
+ 8c9:	89 f7                	mov    %esi,%edi
+ 8cb:	83 e7 e0             	and    $0xffffffe0,%edi
+ 8ce:	31 c0                	xor    %eax,%eax
+ 8d0:	0f 10 04 02          	movups (%rdx,%rax,1),%xmm0
+ 8d4:	0f 10 4c 02 10       	movups 0x10(%rdx,%rax,1),%xmm1
+ 8d9:	0f 11 04 01          	movups %xmm0,(%rcx,%rax,1)
+ 8dd:	0f 11 4c 01 10       	movups %xmm1,0x10(%rcx,%rax,1)
+ 8e2:	48 83 c0 20          	add    $0x20,%rax
+ 8e6:	48 39 c7             	cmp    %rax,%rdi
+ 8e9:	75 e5                	jne    8d0 <mcsos_bcache_read+0x1d0>
+ 8eb:	31 c0                	xor    %eax,%eax
+ 8ed:	48 39 f7             	cmp    %rsi,%rdi
+ 8f0:	74 86                	je     878 <mcsos_bcache_read+0x178>
+ 8f2:	40 f6 c6 18          	test   $0x18,%sil
+ 8f6:	74 24                	je     91c <mcsos_bcache_read+0x21c>
+ 8f8:	48 89 f8             	mov    %rdi,%rax
+ 8fb:	89 f7                	mov    %esi,%edi
+ 8fd:	83 e7 f8             	and    $0xfffffff8,%edi
+ 900:	4c 8b 04 02          	mov    (%rdx,%rax,1),%r8
+ 904:	4c 89 04 01          	mov    %r8,(%rcx,%rax,1)
+ 908:	48 83 c0 08          	add    $0x8,%rax
+ 90c:	48 39 c7             	cmp    %rax,%rdi
+ 90f:	75 ef                	jne    900 <mcsos_bcache_read+0x200>
+ 911:	31 c0                	xor    %eax,%eax
+ 913:	48 39 f7             	cmp    %rsi,%rdi
+ 916:	0f 84 5c ff ff ff    	je     878 <mcsos_bcache_read+0x178>
+ 91c:	48 89 f0             	mov    %rsi,%rax
+ 91f:	49 89 f8             	mov    %rdi,%r8
+ 922:	48 83 e0 03          	and    $0x3,%rax
+ 926:	74 19                	je     941 <mcsos_bcache_read+0x241>
+ 928:	49 89 f8             	mov    %rdi,%r8
+ 92b:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+ 930:	46 0f b6 0c 02       	movzbl (%rdx,%r8,1),%r9d
+ 935:	46 88 0c 01          	mov    %r9b,(%rcx,%r8,1)
+ 939:	49 ff c0             	inc    %r8
+ 93c:	48 ff c8             	dec    %rax
+ 93f:	75 ef                	jne    930 <mcsos_bcache_read+0x230>
+ 941:	48 29 f7             	sub    %rsi,%rdi
+ 944:	31 c0                	xor    %eax,%eax
+ 946:	48 83 ff fc          	cmp    $0xfffffffffffffffc,%rdi
+ 94a:	0f 87 28 ff ff ff    	ja     878 <mcsos_bcache_read+0x178>
+ 950:	42 0f b6 3c 02       	movzbl (%rdx,%r8,1),%edi
+ 955:	42 88 3c 01          	mov    %dil,(%rcx,%r8,1)
+ 959:	42 0f b6 7c 02 01    	movzbl 0x1(%rdx,%r8,1),%edi
+ 95f:	42 88 7c 01 01       	mov    %dil,0x1(%rcx,%r8,1)
+ 964:	42 0f b6 7c 02 02    	movzbl 0x2(%rdx,%r8,1),%edi
+ 96a:	42 88 7c 01 02       	mov    %dil,0x2(%rcx,%r8,1)
+ 96f:	42 0f b6 7c 02 03    	movzbl 0x3(%rdx,%r8,1),%edi
+ 975:	42 88 7c 01 03       	mov    %dil,0x3(%rcx,%r8,1)
+ 97a:	49 83 c0 04          	add    $0x4,%r8
+ 97e:	4c 39 c6             	cmp    %r8,%rsi
+ 981:	75 cd                	jne    950 <mcsos_bcache_read+0x250>
+ 983:	e9 f0 fe ff ff       	jmp    878 <mcsos_bcache_read+0x178>
+ 988:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+ 98f:	00 
+
+0000000000000990 <mcsos_bcache_write>:
+ 990:	b8 01 00 00 00       	mov    $0x1,%eax
+ 995:	48 85 ff             	test   %rdi,%rdi
+ 998:	0f 84 56 02 00 00    	je     bf4 <mcsos_bcache_write+0x264>
+ 99e:	48 85 f6             	test   %rsi,%rsi
+ 9a1:	0f 84 4d 02 00 00    	je     bf4 <mcsos_bcache_write+0x264>
+ 9a7:	48 85 c9             	test   %rcx,%rcx
+ 9aa:	0f 84 44 02 00 00    	je     bf4 <mcsos_bcache_write+0x264>
+ 9b0:	44 8b 47 18          	mov    0x18(%rdi),%r8d
+ 9b4:	44 3b 46 28          	cmp    0x28(%rsi),%r8d
+ 9b8:	0f 85 36 02 00 00    	jne    bf4 <mcsos_bcache_write+0x264>
+ 9be:	44 8b 4f 08          	mov    0x8(%rdi),%r9d
+ 9c2:	4d 85 c9             	test   %r9,%r9
+ 9c5:	0f 84 29 02 00 00    	je     bf4 <mcsos_bcache_write+0x264>
+ 9cb:	55                   	push   %rbp
+ 9cc:	48 89 e5             	mov    %rsp,%rbp
+ 9cf:	41 57                	push   %r15
+ 9d1:	41 56                	push   %r14
+ 9d3:	41 55                	push   %r13
+ 9d5:	41 54                	push   %r12
+ 9d7:	53                   	push   %rbx
+ 9d8:	50                   	push   %rax
+ 9d9:	4c 8b 37             	mov    (%rdi),%r14
+ 9dc:	4d 89 ca             	mov    %r9,%r10
+ 9df:	49 c1 e2 05          	shl    $0x5,%r10
+ 9e3:	31 c0                	xor    %eax,%eax
+ 9e5:	eb 12                	jmp    9f9 <mcsos_bcache_write+0x69>
+ 9e7:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+ 9ee:	00 00 
+ 9f0:	48 83 c0 20          	add    $0x20,%rax
+ 9f4:	49 39 c2             	cmp    %rax,%r10
+ 9f7:	74 1d                	je     a16 <mcsos_bcache_write+0x86>
+ 9f9:	41 80 7c 06 1c 00    	cmpb   $0x0,0x1c(%r14,%rax,1)
+ 9ff:	74 ef                	je     9f0 <mcsos_bcache_write+0x60>
+ a01:	49 39 34 06          	cmp    %rsi,(%r14,%rax,1)
+ a05:	75 e9                	jne    9f0 <mcsos_bcache_write+0x60>
+ a07:	49 39 54 06 10       	cmp    %rdx,0x10(%r14,%rax,1)
+ a0c:	75 e2                	jne    9f0 <mcsos_bcache_write+0x60>
+ a0e:	49 01 c6             	add    %rax,%r14
+ a11:	e9 d3 00 00 00       	jmp    ae9 <mcsos_bcache_write+0x159>
+ a16:	49 89 d7             	mov    %rdx,%r15
+ a19:	48 8b 47 20          	mov    0x20(%rdi),%rax
+ a1d:	48 89 c2             	mov    %rax,%rdx
+ a20:	48 c1 ea 20          	shr    $0x20,%rdx
+ a24:	74 0a                	je     a30 <mcsos_bcache_write+0xa0>
+ a26:	31 d2                	xor    %edx,%edx
+ a28:	49 f7 f1             	div    %r9
+ a2b:	48 89 d3             	mov    %rdx,%rbx
+ a2e:	eb 07                	jmp    a37 <mcsos_bcache_write+0xa7>
+ a30:	31 d2                	xor    %edx,%edx
+ a32:	41 f7 f1             	div    %r9d
+ a35:	89 d3                	mov    %edx,%ebx
+ a37:	45 31 d2             	xor    %r10d,%r10d
+ a3a:	45 89 cb             	mov    %r9d,%r11d
+ a3d:	0f 1f 00             	nopl   (%rax)
+ a40:	41 8d 04 1a          	lea    (%r10,%rbx,1),%eax
+ a44:	31 d2                	xor    %edx,%edx
+ a46:	41 f7 f1             	div    %r9d
+ a49:	48 89 d0             	mov    %rdx,%rax
+ a4c:	48 c1 e0 05          	shl    $0x5,%rax
+ a50:	41 80 7c 06 1c 00    	cmpb   $0x0,0x1c(%r14,%rax,1)
+ a56:	74 7a                	je     ad2 <mcsos_bcache_write+0x142>
+ a58:	41 ff c2             	inc    %r10d
+ a5b:	41 ff cb             	dec    %r11d
+ a5e:	75 e0                	jne    a40 <mcsos_bcache_write+0xb0>
+ a60:	8d 43 01             	lea    0x1(%rbx),%eax
+ a63:	48 89 47 20          	mov    %rax,0x20(%rdi)
+ a67:	48 c1 e3 05          	shl    $0x5,%rbx
+ a6b:	41 80 7c 1e 1c 00    	cmpb   $0x0,0x1c(%r14,%rbx,1)
+ a71:	74 5a                	je     acd <mcsos_bcache_write+0x13d>
+ a73:	41 80 7c 1e 1d 00    	cmpb   $0x0,0x1d(%r14,%rbx,1)
+ a79:	74 52                	je     acd <mcsos_bcache_write+0x13d>
+ a7b:	49 8d 04 1e          	lea    (%r14,%rbx,1),%rax
+ a7f:	48 8b 00             	mov    (%rax),%rax
+ a82:	4d 8b 44 1e 08       	mov    0x8(%r14,%rbx,1),%r8
+ a87:	49 8b 54 1e 10       	mov    0x10(%r14,%rbx,1),%rdx
+ a8c:	48 89 7d d0          	mov    %rdi,-0x30(%rbp)
+ a90:	48 89 c7             	mov    %rax,%rdi
+ a93:	49 89 f5             	mov    %rsi,%r13
+ a96:	48 89 d6             	mov    %rdx,%rsi
+ a99:	ba 01 00 00 00       	mov    $0x1,%edx
+ a9e:	49 89 cc             	mov    %rcx,%r12
+ aa1:	4c 89 c1             	mov    %r8,%rcx
+ aa4:	e8 00 00 00 00       	call   aa9 <mcsos_bcache_write+0x119>
+			aa5: R_X86_64_PLT32	mcsos_blk_write-0x4
+ aa9:	48 8b 55 d0          	mov    -0x30(%rbp),%rdx
+ aad:	85 c0                	test   %eax,%eax
+ aaf:	0f 85 31 01 00 00    	jne    be6 <mcsos_bcache_write+0x256>
+ ab5:	4c 89 ee             	mov    %r13,%rsi
+ ab8:	4c 89 e1             	mov    %r12,%rcx
+ abb:	49 8d 04 1e          	lea    (%r14,%rbx,1),%rax
+ abf:	48 83 c0 1d          	add    $0x1d,%rax
+ ac3:	c6 00 00             	movb   $0x0,(%rax)
+ ac6:	4c 8b 32             	mov    (%rdx),%r14
+ ac9:	44 8b 42 18          	mov    0x18(%rdx),%r8d
+ acd:	49 01 de             	add    %rbx,%r14
+ ad0:	eb 09                	jmp    adb <mcsos_bcache_write+0x14b>
+ ad2:	ff c2                	inc    %edx
+ ad4:	48 89 57 20          	mov    %rdx,0x20(%rdi)
+ ad8:	49 01 c6             	add    %rax,%r14
+ adb:	49 89 36             	mov    %rsi,(%r14)
+ ade:	4d 89 7e 10          	mov    %r15,0x10(%r14)
+ ae2:	66 41 c7 46 1c 01 00 	movw   $0x1,0x1c(%r14)
+ ae9:	45 85 c0             	test   %r8d,%r8d
+ aec:	0f 84 ed 00 00 00    	je     bdf <mcsos_bcache_write+0x24f>
+ af2:	49 8b 46 08          	mov    0x8(%r14),%rax
+ af6:	44 89 c2             	mov    %r8d,%edx
+ af9:	31 f6                	xor    %esi,%esi
+ afb:	83 fa 08             	cmp    $0x8,%edx
+ afe:	72 76                	jb     b76 <mcsos_bcache_write+0x1e6>
+ b00:	48 89 c7             	mov    %rax,%rdi
+ b03:	48 29 cf             	sub    %rcx,%rdi
+ b06:	48 83 ff 20          	cmp    $0x20,%rdi
+ b0a:	72 6a                	jb     b76 <mcsos_bcache_write+0x1e6>
+ b0c:	83 fa 20             	cmp    $0x20,%edx
+ b0f:	73 04                	jae    b15 <mcsos_bcache_write+0x185>
+ b11:	31 f6                	xor    %esi,%esi
+ b13:	eb 34                	jmp    b49 <mcsos_bcache_write+0x1b9>
+ b15:	89 d6                	mov    %edx,%esi
+ b17:	83 e6 e0             	and    $0xffffffe0,%esi
+ b1a:	31 ff                	xor    %edi,%edi
+ b1c:	0f 1f 40 00          	nopl   0x0(%rax)
+ b20:	0f 10 04 39          	movups (%rcx,%rdi,1),%xmm0
+ b24:	0f 10 4c 39 10       	movups 0x10(%rcx,%rdi,1),%xmm1
+ b29:	0f 11 04 38          	movups %xmm0,(%rax,%rdi,1)
+ b2d:	0f 11 4c 38 10       	movups %xmm1,0x10(%rax,%rdi,1)
+ b32:	48 83 c7 20          	add    $0x20,%rdi
+ b36:	48 39 fe             	cmp    %rdi,%rsi
+ b39:	75 e5                	jne    b20 <mcsos_bcache_write+0x190>
+ b3b:	48 39 d6             	cmp    %rdx,%rsi
+ b3e:	0f 84 9b 00 00 00    	je     bdf <mcsos_bcache_write+0x24f>
+ b44:	f6 c2 18             	test   $0x18,%dl
+ b47:	74 2d                	je     b76 <mcsos_bcache_write+0x1e6>
+ b49:	48 89 f7             	mov    %rsi,%rdi
+ b4c:	89 d6                	mov    %edx,%esi
+ b4e:	83 e6 f8             	and    $0xfffffff8,%esi
+ b51:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ b58:	0f 1f 84 00 00 00 00 
+ b5f:	00 
+ b60:	4c 8b 04 39          	mov    (%rcx,%rdi,1),%r8
+ b64:	4c 89 04 38          	mov    %r8,(%rax,%rdi,1)
+ b68:	48 83 c7 08          	add    $0x8,%rdi
+ b6c:	48 39 fe             	cmp    %rdi,%rsi
+ b6f:	75 ef                	jne    b60 <mcsos_bcache_write+0x1d0>
+ b71:	48 39 d6             	cmp    %rdx,%rsi
+ b74:	74 69                	je     bdf <mcsos_bcache_write+0x24f>
+ b76:	49 89 d0             	mov    %rdx,%r8
+ b79:	48 89 f7             	mov    %rsi,%rdi
+ b7c:	49 83 e0 03          	and    $0x3,%r8
+ b80:	74 1f                	je     ba1 <mcsos_bcache_write+0x211>
+ b82:	48 89 f7             	mov    %rsi,%rdi
+ b85:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+ b8c:	00 00 00 00 
+ b90:	44 0f b6 0c 39       	movzbl (%rcx,%rdi,1),%r9d
+ b95:	44 88 0c 38          	mov    %r9b,(%rax,%rdi,1)
+ b99:	48 ff c7             	inc    %rdi
+ b9c:	49 ff c8             	dec    %r8
+ b9f:	75 ef                	jne    b90 <mcsos_bcache_write+0x200>
+ ba1:	48 29 d6             	sub    %rdx,%rsi
+ ba4:	48 83 fe fc          	cmp    $0xfffffffffffffffc,%rsi
+ ba8:	77 35                	ja     bdf <mcsos_bcache_write+0x24f>
+ baa:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+ bb0:	0f b6 34 39          	movzbl (%rcx,%rdi,1),%esi
+ bb4:	40 88 34 38          	mov    %sil,(%rax,%rdi,1)
+ bb8:	0f b6 74 39 01       	movzbl 0x1(%rcx,%rdi,1),%esi
+ bbd:	40 88 74 38 01       	mov    %sil,0x1(%rax,%rdi,1)
+ bc2:	0f b6 74 39 02       	movzbl 0x2(%rcx,%rdi,1),%esi
+ bc7:	40 88 74 38 02       	mov    %sil,0x2(%rax,%rdi,1)
+ bcc:	0f b6 74 39 03       	movzbl 0x3(%rcx,%rdi,1),%esi
+ bd1:	40 88 74 38 03       	mov    %sil,0x3(%rax,%rdi,1)
+ bd6:	48 83 c7 04          	add    $0x4,%rdi
+ bda:	48 39 fa             	cmp    %rdi,%rdx
+ bdd:	75 d1                	jne    bb0 <mcsos_bcache_write+0x220>
+ bdf:	41 c6 46 1d 01       	movb   $0x1,0x1d(%r14)
+ be4:	31 c0                	xor    %eax,%eax
+ be6:	48 83 c4 08          	add    $0x8,%rsp
+ bea:	5b                   	pop    %rbx
+ beb:	41 5c                	pop    %r12
+ bed:	41 5d                	pop    %r13
+ bef:	41 5e                	pop    %r14
+ bf1:	41 5f                	pop    %r15
+ bf3:	5d                   	pop    %rbp
+ bf4:	c3                   	ret
+ bf5:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+ bfc:	00 00 00 00 
+
+0000000000000c00 <mcsos_bcache_flush_all>:
+ c00:	b8 01 00 00 00       	mov    $0x1,%eax
+ c05:	48 85 ff             	test   %rdi,%rdi
+ c08:	74 7c                	je     c86 <mcsos_bcache_flush_all+0x86>
+ c0a:	55                   	push   %rbp
+ c0b:	48 89 e5             	mov    %rsp,%rbp
+ c0e:	41 57                	push   %r15
+ c10:	41 56                	push   %r14
+ c12:	41 54                	push   %r12
+ c14:	53                   	push   %rbx
+ c15:	48 89 fb             	mov    %rdi,%rbx
+ c18:	48 83 3f 00          	cmpq   $0x0,(%rdi)
+ c1c:	74 60                	je     c7e <mcsos_bcache_flush_all+0x7e>
+ c1e:	8b 43 08             	mov    0x8(%rbx),%eax
+ c21:	85 c0                	test   %eax,%eax
+ c23:	74 57                	je     c7c <mcsos_bcache_flush_all+0x7c>
+ c25:	41 be 1d 00 00 00    	mov    $0x1d,%r14d
+ c2b:	45 31 ff             	xor    %r15d,%r15d
+ c2e:	eb 0e                	jmp    c3e <mcsos_bcache_flush_all+0x3e>
+ c30:	49 ff c7             	inc    %r15
+ c33:	89 c1                	mov    %eax,%ecx
+ c35:	49 83 c6 20          	add    $0x20,%r14
+ c39:	49 39 cf             	cmp    %rcx,%r15
+ c3c:	73 3e                	jae    c7c <mcsos_bcache_flush_all+0x7c>
+ c3e:	4c 8b 23             	mov    (%rbx),%r12
+ c41:	4d 85 e4             	test   %r12,%r12
+ c44:	74 ea                	je     c30 <mcsos_bcache_flush_all+0x30>
+ c46:	43 80 7c 34 ff 00    	cmpb   $0x0,-0x1(%r12,%r14,1)
+ c4c:	74 e2                	je     c30 <mcsos_bcache_flush_all+0x30>
+ c4e:	43 80 3c 34 00       	cmpb   $0x0,(%r12,%r14,1)
+ c53:	74 db                	je     c30 <mcsos_bcache_flush_all+0x30>
+ c55:	4b 8b 74 34 f3       	mov    -0xd(%r12,%r14,1),%rsi
+ c5a:	4b 8b 7c 34 e3       	mov    -0x1d(%r12,%r14,1),%rdi
+ c5f:	4b 8b 4c 34 eb       	mov    -0x15(%r12,%r14,1),%rcx
+ c64:	ba 01 00 00 00       	mov    $0x1,%edx
+ c69:	e8 00 00 00 00       	call   c6e <mcsos_bcache_flush_all+0x6e>
+			c6a: R_X86_64_PLT32	mcsos_blk_write-0x4
+ c6e:	85 c0                	test   %eax,%eax
+ c70:	75 0c                	jne    c7e <mcsos_bcache_flush_all+0x7e>
+ c72:	43 c6 04 34 00       	movb   $0x0,(%r12,%r14,1)
+ c77:	8b 43 08             	mov    0x8(%rbx),%eax
+ c7a:	eb b4                	jmp    c30 <mcsos_bcache_flush_all+0x30>
+ c7c:	31 c0                	xor    %eax,%eax
+ c7e:	5b                   	pop    %rbx
+ c7f:	41 5c                	pop    %r12
+ c81:	41 5e                	pop    %r14
+ c83:	41 5f                	pop    %r15
+ c85:	5d                   	pop    %rbp
+ c86:	c3                   	ret

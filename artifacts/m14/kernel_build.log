@@ -1,0 +1,1 @@
+ld.lld -T linker.ld -nostdlib build/boot.o build/pmm.o build/vmm.o build/serial.o build/panic.o build/kernel.o build/string.o build/kmem.o build/m11_elf_loader.o build/block.o build/ramblk.o build/bcache.o build/block_demo.o -o build/kernel.elf

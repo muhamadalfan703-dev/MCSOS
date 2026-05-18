@@ -1,0 +1,16 @@
+mkdir -p build/m13
+cc -std=c17 -Wall -Wextra -Werror -O2 -Iinclude tests/m13_vfs_host_test.c kernel/vfs/ramfs.c kernel/vfs/fd.c kernel/vfs/sys_vfs.c -o build/m13/m13_vfs_host_test
+./build/m13/m13_vfs_host_test | tee build/m13/host-test.log
+M13 VFS/FD/RAMFS host tests: PASS
+mkdir -p build/m13
+clang -target x86_64-elf -std=c17 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -mno-red-zone -Wall -Wextra -Werror -O2 -Iinclude -c kernel/vfs/ramfs.c -o build/m13/ramfs.o
+mkdir -p build/m13
+clang -target x86_64-elf -std=c17 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -mno-red-zone -Wall -Wextra -Werror -O2 -Iinclude -c kernel/vfs/fd.c -o build/m13/fd.o
+mkdir -p build/m13
+clang -target x86_64-elf -std=c17 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -mno-red-zone -Wall -Wextra -Werror -O2 -Iinclude -c kernel/vfs/sys_vfs.c -o build/m13/sys_vfs.o
+ld -r -m elf_x86_64 build/m13/ramfs.o build/m13/fd.o build/m13/sys_vfs.o -o build/m13/vfs.o
+nm -u build/m13/vfs.o > build/m13/nm-undefined.txt
+readelf -h build/m13/vfs.o > build/m13/readelf-vfs.txt
+objdump -dr build/m13/vfs.o > build/m13/objdump-vfs.txt
+sha256sum build/m13/ramfs.o build/m13/fd.o build/m13/sys_vfs.o build/m13/vfs.o build/m13/m13_vfs_host_test > build/m13/sha256sums.txt
+test ! -s build/m13/nm-undefined.txt

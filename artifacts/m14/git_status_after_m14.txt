@@ -1,0 +1,32 @@
+ M artifacts/m14/git_status_before_m14.txt
+ D build/m12/host-test.log
+ D build/m12/lockdep.o
+ D build/m12/m12_sync_host_test
+ D build/m12/mutex.o
+ D build/m12/nm-undefined.txt
+ D build/m12/objdump-spinlock.txt
+ D build/m12/readelf-lockdep.txt
+ D build/m12/sha256sums.txt
+ D build/m12/spinlock.o
+ D build/m13/ci-artifacts.sha256
+ D build/m13/fd.o
+ D build/m13/host-test.log
+ D build/m13/m13_vfs_host_test
+ D build/m13/nm-undefined.txt
+ D build/m13/objdump-vfs.txt
+ D build/m13/ramfs.o
+ D build/m13/readelf-vfs.txt
+ D build/m13/sha256sums.txt
+ D build/m13/sys_vfs.o
+ D build/m13/vfs.o
+ m mcsos
+ m src/mcsos
+?? artifacts/m14/git_status_after_m14.txt
+?? artifacts/m14/m14_final_sha256.txt
+?? artifacts/m14/m14_make_all_final.log
+?? build/bcache.o
+?? build/block.o
+?? build/m14_block_layer.o
+?? build/ramblk.o
+?? build/test_m14_block
+?? tests/host/

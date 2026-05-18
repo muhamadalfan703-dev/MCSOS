@@ -1,0 +1,17 @@
+# Build outputs
+build/
+*.o
+*.a
+logs/
+
+# Test binaries
+tests/m16/m16_host_test
+tests/m16/m16_mcsfs_journal.o
+tests/m16/nm_undefined.txt
+tests/m16/objdump_disasm.txt
+tests/m16/readelf_header.txt
+tests/m16/sha256sum.txt
+tests/m15/test_mcsfs1
+artifacts/m15/test_mcsfs1
+artifacts/m15/mcsfs1.o
+artifacts/m15/mcsfs1.rel.o

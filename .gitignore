@@ -2,7 +2,6 @@
 build/
 *.o
 *.a
-logs/
 
 # Test binaries
 tests/m16/m16_host_test

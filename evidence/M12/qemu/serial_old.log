@@ -1,0 +1,23 @@
+[2J[H
+[2;27H[36mLimine 11.4.1 (x86-64, BIOS)[0m
+
+
+
+[13;1H                               [7m MCSOS 260502 M3 [27m
+[4;1H    [32mARROWS[0m Select    [32mENTER[0m Boot    [32mE[0m Edit[4;64H[32mB[0m Blank Entry[14;1H
+
+[24;1H[2K[32mBooting automatically in [92m3[32m, press any key to stop the countdown...[0m[24;1H[2K[32mBooting automatically in [92m2[32m, press any key to stop the countdown...[0m[24;1H[2K[32mBooting automatically in [92m1[32m, press any key to stop the countdown...[0m[2J[Hlimine: Loading executable `boot():/boot/kernel.elf`...
+MCSOS 260502 M4 kernel entered
+kernel_start
+kernel_end
+[M10] syscall get_ticks ok
+kernel_end=
+[M5] boot: external interrupt bring-up start
+[M5] idt: loaded
+[M5] pic: remapped, IRQ0 unmasked
+[M5] pit: configured 100Hz
+[M5] sti: enabling interrupts
+[M10] syscall subsystem initialized
+ticks: 
+[M10] ticks=
+[M9] scheduler initialized

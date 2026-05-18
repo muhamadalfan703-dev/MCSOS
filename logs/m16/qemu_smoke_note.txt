@@ -1,0 +1,16 @@
+M16 QEMU Smoke Test Note
+========================
+Date: 2026-05-19
+Status: DITUNDA - build/mcsos.iso belum tersedia
+
+Alasan: Image kernel MCSOS belum dibangun pada environment ini.
+Panduan M16 Section 16 menyatakan QEMU smoke test bersifat kondisional
+("Jika QEMU sudah tersedia").
+
+Bukti alternatif yang tersedia:
+- Host unit test PASS (logs/m16/m16_make_all.log)
+- Freestanding object ELF64 x86-64 teraudit (evidence/m16/)
+- Journal replay dan corrupt descriptor dibuktikan via host test
+
+Tindakan lanjut: Jalankan QEMU smoke test setelah mcsos.iso tersedia
+dengan perintah di Section 16 panduan M16.

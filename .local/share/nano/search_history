@@ -1,4 +1,33 @@
 quad isr_stub_32
+kernel/core/kmain.c
+mcsos_sched_yield(&g_scheduler);
+uint64_t ticks = mcsos_syscall_dispatch(MCSOS_SYS_GET_TICKS, 0, 0, 0);
+mcsos_syscall_dispatch(MCSOS_SYS_WRITE_SERIAL,    (uint64_t)(uintptr_t)"[M10] hello from syscall\n",    27,    0);
+static void demo_thread_a(void *arg)
+static volatile uint64_t g_ticks = 0;
+static uint64_t syscall_get_ticks(void) {    return 0;}
+syscall_get_ticks
+mcsos_syscall_dispatch(
+MCSOS_SYS_WRITE_SERIAL
+MCSOS_SYS_GET_TICKS
+static syscall_fn_t g_table[MCSOS_SYS_MAX];
+g_table[MCSOS_SYS_GET_TICKS] = ...
+mcsos_syscall_init(...)
+log_writeln("[M10] syscall subsystem initialized");
+const char *msg = "[M10] hello from syscall\n";
+const char *msg = "[M10] hello from syscall\n";mcsos_syscall_dispatch(    MCSOS_SYS_WRITE_SERIAL,    (uint64_t)(uintptr_t)msg,    27,    0,    0,    0,    0);
+msg
+const char *msg
+log_write_hex((uint64_t)(uintptr_t)__kernel_start);log_write_hex((uint64_t)(uintptr_t)__kernel_end);log_write_hex(ticks);
+log_write_hex((uint64_t)(uintptr_t)__kernel_end);
+log_write_hex(ticks);
+x86_64_pic_init();x86_64_pit_init(100);
+log_write_hex(
+uint64_t ticks =
+x86_64_pic_init();
+log_write_dec(ticks);
+uint64_t ticks = kernel_get_ticks();
+log_write_hex
 
 
 

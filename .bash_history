@@ -1,2000 +1,2000 @@
+    uint64_t e_phoff;
+    uint64_t e_shoff;
+    uint32_t e_flags;
+    uint16_t e_ehsize;
+    uint16_t e_phentsize;
+    uint16_t e_phnum;
+    uint16_t e_shentsize;
+    uint16_t e_shnum;
+    uint16_t e_shstrndx;
+};
 
-OBJ := $(patsubst %.c,$(BUILD_DIR)/normal/%.o,$(SRC_C))
-PANIC_OBJ := $(patsubst %.c,$(BUILD_DIR)/panic/%.o,$(SRC_C))
+struct m11_elf64_phdr {
+    uint32_t p_type;
+    uint32_t p_flags;
+    uint64_t p_offset;
+    uint64_t p_vaddr;
+    uint64_t p_paddr;
+    uint64_t p_filesz;
+    uint64_t p_memsz;
+    uint64_t p_align;
+};
 
-.PHONY: all build panic inspect audit iso run test clean distclean
+struct m11_user_region {
+    uint64_t base;
+    uint64_t limit;
+};
 
-all: build inspect
+struct m11_segment_plan {
+    uint64_t file_offset;
+    uint64_t vaddr;
+    uint64_t filesz;
+    uint64_t memsz;
+    uint64_t align;
+    uint32_t flags;
+};
 
-build: $(KERNEL)
+struct m11_process_image_plan {
+    uint64_t entry;
+    uint32_t segment_count;
+    struct m11_segment_plan segments[M11_MAX_LOAD_SEGMENTS];
+};
 
-panic: $(PANIC_KERNEL)
+int m11_validate_user_range(struct m11_user_region region, uint64_t base, uint64_t size);
+int m11_elf64_plan_load(const void *image, size_t image_size,
+                        struct m11_user_region region,
+                        struct m11_process_image_plan *out_plan);
+const char *m11_error_name(int code);
 
-$(BUILD_DIR)/normal/%.o: %.c
->mkdir -p $(dir $@)
->$(CC) $(CFLAGS) -c $< -o $@
+#endif
+EOF
 
-$(BUILD_DIR)/panic/%.o: %.c
->mkdir -p $(dir $@)
->$(CC) $(PANIC_CFLAGS) -c $< -o $@
+cat > include/mcsos/user/m11_elf_loader.h <<'EOF'
+#ifndef MCSOS_M11_ELF_LOADER_H
+#define MCSOS_M11_ELF_LOADER_H
 
-$(KERNEL): $(OBJ) linker.ld
->mkdir -p $(BUILD_DIR)
->$(LD) $(LDFLAGS) -Map=$(MAP) -o $@ $(OBJ)
+#include <stddef.h>
+#include <stdint.h>
 
-$(PANIC_KERNEL): $(PANIC_OBJ) linker.ld
->mkdir -p $(BUILD_DIR)
->$(LD) $(LDFLAGS) -Map=$(PANIC_MAP) -o $@ $(PANIC_OBJ)
+#define M11_EI_NIDENT 16u
+#define M11_ELFMAG0 0x7fu
+#define M11_ELFMAG1 'E'
+#define M11_ELFMAG2 'L'
+#define M11_ELFMAG3 'F'
+#define M11_ELFCLASS64 2u
+#define M11_ELFDATA2LSB 1u
+#define M11_EV_CURRENT 1u
+#define M11_ET_EXEC 2u
+#define M11_ET_DYN 3u
+#define M11_EM_X86_64 62u
+#define M11_PT_LOAD 1u
+#define M11_PF_X 1u
+#define M11_PF_W 2u
+#define M11_PF_R 4u
+#define M11_MAX_LOAD_SEGMENTS 8u
+#define M11_PAGE_SIZE 4096ull
 
-inspect: $(KERNEL)
->$(READELF) -h $(KERNEL) > $(BUILD_DIR)/kernel.readelf.header.txt
->$(READELF) -l $(KERNEL) > $(BUILD_DIR)/kernel.readelf.programs.txt
->$(NM) -n $(KERNEL) > $(SYMS)
->$(OBJDUMP) -d -Mintel $(KERNEL) > $(DISASM)
+#define M11_OK 0
+#define M11_ERR_NULL -1
+#define M11_ERR_SIZE -2
+#define M11_ERR_MAGIC -3
+#define M11_ERR_CLASS -4
+#define M11_ERR_ENDIAN -5
+#define M11_ERR_VERSION -6
+#define M11_ERR_TYPE -7
+#define M11_ERR_MACHINE -8
+#define M11_ERR_EHSIZE -9
+#define M11_ERR_PHENTSIZE -10
+#define M11_ERR_PHBOUNDS -11
+#define M11_ERR_ALIGN -12
+#define M11_ERR_SEGBOUNDS -13
+#define M11_ERR_SEGRANGE -14
+#define M11_ERR_SEGCOUNT -15
+#define M11_ERR_ENTRY -16
+#define M11_ERR_FLAGS -17
 
-audit: inspect panic
->! $(NM) -u $(KERNEL) | grep .
->! $(NM) -u $(PANIC_KERNEL) | grep .
+struct m11_elf64_ehdr {
+    unsigned char e_ident[M11_EI_NIDENT];
+    uint16_t e_type;
+    uint16_t e_machine;
+    uint32_t e_version;
+    uint64_t e_entry;
+    uint64_t e_phoff;
+    uint64_t e_shoff;
+    uint32_t e_flags;
+    uint16_t e_ehsize;
+    uint16_t e_phentsize;
+    uint16_t e_phnum;
+    uint16_t e_shentsize;
+    uint16_t e_shnum;
+    uint16_t e_shstrndx;
+};
 
-iso: $(KERNEL)
->./tools/scripts/make_iso.sh
+struct m11_elf64_phdr {
+    uint32_t p_type;
+    uint32_t p_flags;
+    uint64_t p_offset;
+    uint64_t p_vaddr;
+    uint64_t p_paddr;
+    uint64_t p_filesz;
+    uint64_t p_memsz;
+    uint64_t p_align;
+};
 
-run: iso
->./tools/scripts/run_qemu.sh
+struct m11_user_region {
+    uint64_t base;
+    uint64_t limit;
+};
 
-test: run
+struct m11_segment_plan {
+    uint64_t file_offset;
+    uint64_t vaddr;
+    uint64_t filesz;
+    uint64_t memsz;
+    uint64_t align;
+    uint32_t flags;
+};
+
+struct m11_process_image_plan {
+    uint64_t entry;
+    uint32_t segment_count;
+    struct m11_segment_plan segments[M11_MAX_LOAD_SEGMENTS];
+};
+
+int m11_validate_user_range(struct m11_user_region region, uint64_t base, uint64_t size);
+int m11_elf64_plan_load(const void *image, size_t image_size,
+                        struct m11_user_region region,
+                        struct m11_process_image_plan *out_plan);
+const char *m11_error_name(int code);
+
+#endif
+EOF
+
+python3 - <<'PYEOF'
+content = r"""#ifndef MCSOS_M11_ELF_LOADER_H
+#define MCSOS_M11_ELF_LOADER_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define M11_EI_NIDENT 16u
+#define M11_ELFMAG0 0x7fu
+#define M11_ELFMAG1 'E'
+#define M11_ELFMAG2 'L'
+#define M11_ELFMAG3 'F'
+#define M11_ELFCLASS64 2u
+#define M11_ELFDATA2LSB 1u
+#define M11_EV_CURRENT 1u
+#define M11_ET_EXEC 2u
+#define M11_ET_DYN 3u
+#define M11_EM_X86_64 62u
+#define M11_PT_LOAD 1u
+#define M11_PF_X 1u
+#define M11_PF_W 2u
+#define M11_PF_R 4u
+#define M11_MAX_LOAD_SEGMENTS 8u
+#define M11_PAGE_SIZE 4096ull
+
+#define M11_OK 0
+#define M11_ERR_NULL -1
+#define M11_ERR_SIZE -2
+#define M11_ERR_MAGIC -3
+#define M11_ERR_CLASS -4
+#define M11_ERR_ENDIAN -5
+#define M11_ERR_VERSION -6
+#define M11_ERR_TYPE -7
+#define M11_ERR_MACHINE -8
+#define M11_ERR_EHSIZE -9
+#define M11_ERR_PHENTSIZE -10
+#define M11_ERR_PHBOUNDS -11
+#define M11_ERR_ALIGN -12
+#define M11_ERR_SEGBOUNDS -13
+#define M11_ERR_SEGRANGE -14
+#define M11_ERR_SEGCOUNT -15
+#define M11_ERR_ENTRY -16
+#define M11_ERR_FLAGS -17
+
+struct m11_elf64_ehdr {
+    unsigned char e_ident[M11_EI_NIDENT];
+    uint16_t e_type;
+    uint16_t e_machine;
+    uint32_t e_version;
+    uint64_t e_entry;
+    uint64_t e_phoff;
+    uint64_t e_shoff;
+    uint32_t e_flags;
+    uint16_t e_ehsize;
+    uint16_t e_phentsize;
+    uint16_t e_phnum;
+    uint16_t e_shentsize;
+    uint16_t e_shnum;
+    uint16_t e_shstrndx;
+};
+
+struct m11_elf64_phdr {
+    uint32_t p_type;
+    uint32_t p_flags;
+    uint64_t p_offset;
+    uint64_t p_vaddr;
+    uint64_t p_paddr;
+    uint64_t p_filesz;
+    uint64_t p_memsz;
+    uint64_t p_align;
+};
+
+struct m11_user_region {
+    uint64_t base;
+    uint64_t limit;
+};
+
+struct m11_segment_plan {
+    uint64_t file_offset;
+    uint64_t vaddr;
+    uint64_t filesz;
+    uint64_t memsz;
+    uint64_t align;
+    uint32_t flags;
+};
+
+struct m11_process_image_plan {
+    uint64_t entry;
+    uint32_t segment_count;
+    struct m11_segment_plan segments[M11_MAX_LOAD_SEGMENTS];
+};
+
+int m11_validate_user_range(struct m11_user_region region, uint64_t base, uint64_t size);
+int m11_elf64_plan_load(const void *image, size_t image_size,
+                        struct m11_user_region region,
+                        struct m11_process_image_plan *out_plan);
+const char *m11_error_name(int code);
+
+#endif
+"""
+with open("include/mcsos/user/m11_elf_loader.h", "w") as f:
+    f.write(content)
+print("OK: header ditulis")
+PYEOFprintf '%s\n' '#ifndef MCSOS_M11_ELF_LOADER_H' '#define MCSOS_M11_ELF_LOADER_H' '' '#include <stddef.h>' '#include <stdint.h>' '' '#define M11_EI_NIDENT 16u' '#define M11_ELFMAG0 0x7fu' "#define M11_ELFMAG1 'E'" "#define M11_ELFMAG2 'L'" "#define M11_ELFMAG3 'F'" '#define M11_ELFCLASS64 2u' '#define M11_ELFDATA2LSB 1u' '#define M11_EV_CURRENT 1u' '#define M11_ET_EXECprintf '%s\n' '#ifndef MCSOS_M11_ELF_LOADER_H' '#define MCSOS_M11_ELF_LOADER_H' '' '#include <stddef.h>' '#include <stdint.h>' '' '#define M11_EI_NIDENT 16u' '#define M11_ELFMAG0 0x7fu' "#define M11_ELFMAG1 'E'" "#define M11_ELFMAG2 'L'" "#define M11_ELFMAG3 'F'" '#define M11_ELFCLASS64 2u' '#define M11_ELFDATA2LSB 1u' '#define M11_EV_CURRENT 1u' '#define M11_ET_EXECprintf '%s\n' '#ifndef MCSOS_M11_ELF_LOADER_H' '#define MCSOS_M11_ELF_LOADER_H' '' '#include <stddef.h>' '#include <stdint.h>' '' '#define M11_EI_NIDENT 16u' '#define M11_ELFMAG0 0x7fu' "#define M11_ELFMAG1 'E'" "#define M11_ELFMAG2 'L'" "#define M11_ELFMAG3 'F'" '#define M11_ELFCLASS64 2u' '#define M11_ELFDATA2LSB 1u' '#define M11_EV_CURRENT 1u' '#define M11_ET_EXEC
+
+printf '%s\n' '#ifndef MCSOS_M11_ELF_LOADER_H' '#define MCSOS_M11_ELF_LOADER_H' '' '#include <stddef.h>' '#include <stdint.h>' '' '#define M11_EI_NIDENT 16u' '#define M11_ELFMAG0 0x7fu' "#define M11_ELFMAG1 'E'" "#define M11_ELFMAG2 'L'" "#define M11_ELFMAG3 'F'" '#define M11_ELFCLASS64 2u' '#define M11_ELFDATA2LSB 1u' '#define M11_EV_CURRENT 1u' '#define M11_ET_EXEC
+cat > /tmp/mk.py << 'X'
+open("include/mcsos/user/m11_elf_loader.h","w").write(open("/tmp/hdr.txt").read())
+print("done")
+X
+
+cat > /tmp/hdr.txt << 'X'
+#ifndef MCSOS_M11_ELF_LOADER_H
+#define MCSOS_M11_ELF_LOADER_H
+#include <stddef.h>
+#include <stdint.h>
+#define M11_EI_NIDENT 16u
+#define M11_ELFMAG0 0x7fu
+#define M11_ELFMAG1 'E'
+#define M11_ELFMAG2 'L'
+#define M11_ELFMAG3 'F'
+#define M11_ELFCLASS64 2u
+#define M11_ELFDATA2LSB 1u
+#define M11_EV_CURRENT 1u
+#define M11_ET_EXEC 2u
+#define M11_ET_DYN 3u
+#define M11_EM_X86_64 62u
+#define M11_PT_LOAD 1u
+#define M11_PF_X 1u
+#define M11_PF_W 2u
+#define M11_PF_R 4u
+#define M11_MAX_LOAD_SEGMENTS 8u
+#define M11_PAGE_SIZE 4096ull
+#define M11_OK 0
+#define M11_ERR_NULL -1
+#define M11_ERR_SIZE -2
+#define M11_ERR_MAGIC -3
+#define M11_ERR_CLASS -4
+#define M11_ERR_ENDIAN -5
+#define M11_ERR_VERSION -6
+#define M11_ERR_TYPE -7
+#define M11_ERR_MACHINE -8
+#define M11_ERR_EHSIZE -9
+#define M11_ERR_PHENTSIZE -10
+#define M11_ERR_PHBOUNDS -11
+#define M11_ERR_ALIGN -12
+#define M11_ERR_SEGBOUNDS -13
+#define M11_ERR_SEGRANGE -14
+#define M11_ERR_SEGCOUNT -15
+#define M11_ERR_ENTRY -16
+#define M11_ERR_FLAGS -17
+struct m11_elf64_ehdr {
+    unsigned char e_ident[M11_EI_NIDENT];
+    uint16_t e_type;
+    uint16_t e_machine;
+    uint32_t e_version;
+    uint64_t e_entry;
+    uint64_t e_phoff;
+    uint64_t e_shoff;
+    uint32_t e_flags;
+    uint16_t e_ehsize;
+    uint16_t e_phentsize;
+    uint16_t e_phnum;
+    uint16_t e_shentsize;
+    uint16_t e_shnum;
+    uint16_t e_shstrndx;
+};
+struct m11_elf64_phdr {
+    uint32_t p_type;
+    uint32_t p_flags;
+    uint64_t p_offset;
+    uint64_t p_vaddr;
+    uint64_t p_paddr;
+    uint64_t p_filesz;
+    uint64_t p_memsz;
+    uint64_t p_align;
+};
+struct m11_user_region {
+    uint64_t base;
+    uint64_t limit;
+};
+struct m11_segment_plan {
+    uint64_t file_offset;
+    uint64_t vaddr;
+    uint64_t filesz;
+    uint64_t memsz;
+    uint64_t align;
+    uint32_t flags;
+};
+struct m11_process_image_plan {
+    uint64_t entry;
+    uint32_t segment_count;
+    struct m11_segment_plan segments[M11_MAX_LOAD_SEGMENTS];
+};
+int m11_validate_user_range(struct m11_user_region region, uint64_t base, uint64_t size);
+int m11_elf64_plan_load(const void *image, size_t image_size,
+                        struct m11_user_region region,
+                        struct m11_process_image_plan *out_plan);
+const char *m11_error_name(int code);
+#endif
+X
+
+explorer.exe .
+wc -l include/mcsos/user/m11_elf_loader.h
+tail -3 include/mcsos/user/m11_elf_loader.h
+# Cek dulu lokasi Downloads Windows Anda (sesuaikan username Windows)
+ls /mnt/c/Users/
+# Ganti NAMA_USER dengan username Windows Anda
+cp /mnt/c/Users/NAMA_USER/Downloads/m11_elf_loader.c kernel/user/
+cp /mnt/c/Users/NAMA_USER/Downloads/m11_elf_loader.h include/mcsos/user/
+wc -l kernel/user/m11_elf_loader.c
+tail -3 kernel/user/m11_elf_loader.c
+ls /mnt/c/Users/ASUS/Downloads/m11_elf_loader*
+cat > /tmp/loader1.txt << 'STOP'
+#include "../../include/mcsos/user/m11_elf_loader.h"
+
+static int m11_add_overflow_u64(uint64_t a, uint64_t b, uint64_t *out) {
+    uint64_t r = a + b;
+    if (r < a) { return 1; }
+    *out = r;
+    return 0;
+}
+
+static int m11_is_power_of_two_u64(uint64_t v) {
+    return v != 0u && (v & (v - 1u)) == 0u;
+}
+
+static void m11_zero_plan(struct m11_process_image_plan *plan) {
+    plan->entry = 0u;
+    plan->segment_count = 0u;
+    for (uint32_t i = 0u; i < M11_MAX_LOAD_SEGMENTS; ++i) {
+        plan->segments[i].file_offset = 0u;
+        plan->segments[i].vaddr = 0u;
+        plan->segments[i].filesz = 0u;
+        plan->segments[i].memsz = 0u;
+        plan->segments[i].align = 0u;
+        plan->segments[i].flags = 0u;
+    }
+}
+STOP
+
+wc -l /tmp/loader1.txt
+cat >> /tmp/loader1.txt << 'STOP'
+
+int m11_validate_user_range(struct m11_user_region region, uint64_t base, uint64_t size) {
+    uint64_t end = 0u;
+    if (region.base >= region.limit) { return M11_ERR_SEGRANGE; }
+    if (size == 0u) { return M11_ERR_SEGRANGE; }
+    if (m11_add_overflow_u64(base, size, &end) != 0) { return M11_ERR_SEGRANGE; }
+    if (base < region.base || end > region.limit || end <= base) { return M11_ERR_SEGRANGE; }
+    return M11_OK;
+}
+
+static int m11_validate_ident(const struct m11_elf64_ehdr *eh) {
+    if (eh->e_ident[0] != M11_ELFMAG0 || eh->e_ident[1] != M11_ELFMAG1 ||
+        eh->e_ident[2] != M11_ELFMAG2 || eh->e_ident[3] != M11_ELFMAG3) {
+        return M11_ERR_MAGIC;
+    }
+    if (eh->e_ident[4] != M11_ELFCLASS64) { return M11_ERR_CLASS; }
+    if (eh->e_ident[5] != M11_ELFDATA2LSB) { return M11_ERR_ENDIAN; }
+    if (eh->e_ident[6] != M11_EV_CURRENT || eh->e_version != M11_EV_CURRENT) {
+        return M11_ERR_VERSION;
+    }
+    return M11_OK;
+}
+STOP
+
+wc -l /tmp/loader1.txt
+cat >> /tmp/loader1.txt << 'STOP'
+
+static int m11_validate_phdr_bounds(const struct m11_elf64_ehdr *eh, size_t image_size) {
+    uint64_t ph_table_bytes = 0u;
+    uint64_t ph_end = 0u;
+    if (eh->e_phnum == 0u) { return M11_ERR_PHBOUNDS; }
+    if (eh->e_phentsize != sizeof(struct m11_elf64_phdr)) { return M11_ERR_PHENTSIZE; }
+    ph_table_bytes = (uint64_t)eh->e_phentsize * (uint64_t)eh->e_phnum;
+    if (eh->e_phnum != 0u && ph_table_bytes / eh->e_phnum != eh->e_phentsize) {
+        return M11_ERR_PHBOUNDS;
+    }
+    if (m11_add_overflow_u64(eh->e_phoff, ph_table_bytes, &ph_end) != 0) {
+        return M11_ERR_PHBOUNDS;
+    }
+    if (ph_end > (uint64_t)image_size || eh->e_phoff > (uint64_t)image_size) {
+        return M11_ERR_PHBOUNDS;
+    }
+    return M11_OK;
+}
+
+static int m11_validate_load_segment(const struct m11_elf64_phdr *ph, size_t image_size,
+                                     struct m11_user_region region) {
+    uint64_t file_end = 0u;
+    if ((ph->p_flags & ~(M11_PF_R | M11_PF_W | M11_PF_X)) != 0u) { return M11_ERR_FLAGS; }
+    if ((ph->p_flags & M11_PF_W) != 0u && (ph->p_flags & M11_PF_X) != 0u) { return M11_ERR_FLAGS; }
+    if (ph->p_memsz < ph->p_filesz) { return M11_ERR_SEGBOUNDS; }
+    if (ph->p_align != 0u && ph->p_align != 1u) {
+        if (!m11_is_power_of_two_u64(ph->p_align)) { return M11_ERR_ALIGN; }
+        if ((ph->p_vaddr % ph->p_align) != (ph->p_offset % ph->p_align)) { return M11_ERR_ALIGN; }
+    }
+    if (m11_add_overflow_u64(ph->p_offset, ph->p_filesz, &file_end) != 0) { return M11_ERR_SEGBOUNDS; }
+    if (file_end > (uint64_t)image_size || ph->p_offset > (uint64_t)image_size) { return M11_ERR_SEGBOUNDS; }
+    return m11_validate_user_range(region, ph->p_vaddr, ph->p_memsz);
+}
+STOP
+
+wc -l /tmp/loader1.txt
+cat >> /tmp/loader1.txt << 'STOP'
+
+int m11_elf64_plan_load(const void *image, size_t image_size,
+                        struct m11_user_region region,
+                        struct m11_process_image_plan *out_plan) {
+    const struct m11_elf64_ehdr *eh = (const struct m11_elf64_ehdr *)image;
+    int rc = M11_OK;
+    if (image == 0 || out_plan == 0) { return M11_ERR_NULL; }
+    m11_zero_plan(out_plan);
+    if (image_size < sizeof(struct m11_elf64_ehdr)) { return M11_ERR_SIZE; }
+    rc = m11_validate_ident(eh);
+    if (rc != M11_OK) { return rc; }
+    if (eh->e_type != M11_ET_EXEC && eh->e_type != M11_ET_DYN) { return M11_ERR_TYPE; }
+    if (eh->e_machine != M11_EM_X86_64) { return M11_ERR_MACHINE; }
+    if (eh->e_ehsize != sizeof(struct m11_elf64_ehdr)) { return M11_ERR_EHSIZE; }
+    rc = m11_validate_phdr_bounds(eh, image_size);
+    if (rc != M11_OK) { return rc; }
+    rc = m11_validate_user_range(region, eh->e_entry, 1u);
+    if (rc != M11_OK) { return M11_ERR_ENTRY; }
+    const unsigned char *bytes = (const unsigned char *)image;
+    const struct m11_elf64_phdr *ph = (const struct m11_elf64_phdr *)(const void *)(bytes + eh->e_phoff);
+    out_plan->entry = eh->e_entry;
+    for (uint16_t i = 0u; i < eh->e_phnum; ++i) {
+        if (ph[i].p_type != M11_PT_LOAD) { continue; }
+        if (out_plan->segment_count >= M11_MAX_LOAD_SEGMENTS) {
+            m11_zero_plan(out_plan);
+            return M11_ERR_SEGCOUNT;
+        }
+        rc = m11_validate_load_segment(&ph[i], image_size, region);
+        if (rc != M11_OK) { m11_zero_plan(out_plan); return rc; }
+        struct m11_segment_plan *seg = &out_plan->segments[out_plan->segment_count];
+        seg->file_offset = ph[i].p_offset;
+        seg->vaddr       = ph[i].p_vaddr;
+        seg->filesz      = ph[i].p_filesz;
+        seg->memsz       = ph[i].p_memsz;
+        seg->align       = ph[i].p_align;
+        seg->flags       = ph[i].p_flags;
+        out_plan->segment_count++;
+    }
+    if (out_plan->segment_count == 0u) { return M11_ERR_SEGCOUNT; }
+    return M11_OK;
+}
+STOP
+
+wc -l /tmp/loader1.txt
+cat >> /tmp/loader1.txt << 'STOP'
+
+const char *m11_error_name(int code) {
+    switch (code) {
+        case M11_OK:            return "M11_OK";
+        case M11_ERR_NULL:      return "M11_ERR_NULL";
+        case M11_ERR_SIZE:      return "M11_ERR_SIZE";
+        case M11_ERR_MAGIC:     return "M11_ERR_MAGIC";
+        case M11_ERR_CLASS:     return "M11_ERR_CLASS";
+        case M11_ERR_ENDIAN:    return "M11_ERR_ENDIAN";
+        case M11_ERR_VERSION:   return "M11_ERR_VERSION";
+        case M11_ERR_TYPE:      return "M11_ERR_TYPE";
+        case M11_ERR_MACHINE:   return "M11_ERR_MACHINE";
+        case M11_ERR_EHSIZE:    return "M11_ERR_EHSIZE";
+        case M11_ERR_PHENTSIZE: return "M11_ERR_PHENTSIZE";
+        case M11_ERR_PHBOUNDS:  return "M11_ERR_PHBOUNDS";
+        case M11_ERR_ALIGN:     return "M11_ERR_ALIGN";
+        case M11_ERR_SEGBOUNDS: return "M11_ERR_SEGBOUNDS";
+        case M11_ERR_SEGRANGE:  return "M11_ERR_SEGRANGE";
+        case M11_ERR_SEGCOUNT:  return "M11_ERR_SEGCOUNT";
+        case M11_ERR_ENTRY:     return "M11_ERR_ENTRY";
+        case M11_ERR_FLAGS:     return "M11_ERR_FLAGS";
+        default:                return "M11_ERR_UNKNOWN";
+    }
+}
+STOP
+
+wc -l /tmp/loader1.txt
+cp /tmp/loader1.txt kernel/user/m11_elf_loader.c
+wc -l kernel/user/m11_elf_loader.c
+tail -3 kernel/user/m11_elf_loader.c
+cat > /tmp/test1.txt << 'STOP'
+#include "../../include/mcsos/user/m11_elf_loader.h"
+#include <stdio.h>
+#include <string.h>
+
+#define IMAGE_SIZE 12288u
+
+static struct m11_user_region test_region(void) {
+    struct m11_user_region r;
+    r.base  = 0x0000000000400000ull;
+    r.limit = 0x0000008000000000ull;
+    return r;
+}
+
+static void make_valid_image(unsigned char image[IMAGE_SIZE]) {
+    memset(image, 0, IMAGE_SIZE);
+    struct m11_elf64_ehdr *eh = (struct m11_elf64_ehdr *)(void *)image;
+    eh->e_ident[0] = M11_ELFMAG0;
+    eh->e_ident[1] = M11_ELFMAG1;
+    eh->e_ident[2] = M11_ELFMAG2;
+    eh->e_ident[3] = M11_ELFMAG3;
+    eh->e_ident[4] = M11_ELFCLASS64;
+    eh->e_ident[5] = M11_ELFDATA2LSB;
+    eh->e_ident[6] = M11_EV_CURRENT;
+    eh->e_type       = M11_ET_EXEC;
+    eh->e_machine    = M11_EM_X86_64;
+    eh->e_version    = M11_EV_CURRENT;
+    eh->e_entry      = 0x0000000000401000ull;
+    eh->e_phoff      = sizeof(struct m11_elf64_ehdr);
+    eh->e_ehsize     = sizeof(struct m11_elf64_ehdr);
+    eh->e_phentsize  = sizeof(struct m11_elf64_phdr);
+    eh->e_phnum      = 2u;
+    struct m11_elf64_phdr *ph = (struct m11_elf64_phdr *)(void *)(image + eh->e_phoff);
+    ph[0].p_type   = M11_PT_LOAD;
+    ph[0].p_flags  = M11_PF_R | M11_PF_X;
+    ph[0].p_offset = 0x1000u;
+    ph[0].p_vaddr  = 0x0000000000400000ull;
+    ph[0].p_filesz = 16u;
+    ph[0].p_memsz  = 4096u;
+    ph[0].p_align  = M11_PAGE_SIZE;
+    ph[1].p_type   = M11_PT_LOAD;
+    ph[1].p_flags  = M11_PF_R | M11_PF_W;
+    ph[1].p_offset = 0x2000u;
+    ph[1].p_vaddr  = 0x0000000000401000ull;
+    ph[1].p_filesz = 8u;
+    ph[1].p_memsz  = 4096u;
+    ph[1].p_align  = M11_PAGE_SIZE;
+}
+STOP
+
+wc -l /tmp/test1.txt
+cat >> /tmp/test1.txt << 'STOP'
+
+static int expect_code(const char *name, int got, int expected) {
+    if (got != expected) {
+        printf("FAIL %s: got=%s(%d) expected=%s(%d)\n",
+               name, m11_error_name(got), got, m11_error_name(expected), expected);
+        return 1;
+    }
+    printf("PASS %s: %s\n", name, m11_error_name(got));
+    return 0;
+}
+
+int main(void) {
+    unsigned failures = 0u;
+    unsigned char image[IMAGE_SIZE];
+    struct m11_process_image_plan plan;
+    struct m11_elf64_phdr *ph;
+
+    make_valid_image(image);
+    int rc = m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan);
+    failures += expect_code("valid ELF64 image", rc, M11_OK);
+    if (rc == M11_OK && (plan.entry != 0x401000ull || plan.segment_count != 2u)) {
+        printf("FAIL valid plan fields\n"); failures++;
+    } else if (rc == M11_OK) {
+        printf("PASS valid plan fields: entry=0x%llx segments=%u\n",
+               (unsigned long long)plan.entry, plan.segment_count);
+    }
+
+    make_valid_image(image);
+    image[0] = 0u;
+    failures += expect_code("bad magic",
+        m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_MAGIC);
+
+    make_valid_image(image);
+    ((struct m11_elf64_ehdr *)(void *)image)->e_machine = 3u;
+    failures += expect_code("bad machine",
+        m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_MACHINE);
+
+    make_valid_image(image);
+    ((struct m11_elf64_ehdr *)(void *)image)->e_entry = 0x1000u;
+    failures += expect_code("entry outside user range",
+        m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_ENTRY);
+
+    make_valid_image(image);
+    ph = (struct m11_elf64_phdr *)(void *)(image + sizeof(struct m11_elf64_ehdr));
+    ph[0].p_memsz = 4u; ph[0].p_filesz = 16u;
+    failures += expect_code("memsz below filesz",
+        m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_SEGBOUNDS);
+
+    make_valid_image(image);
+    ph = (struct m11_elf64_phdr *)(void *)(image + sizeof(struct m11_elf64_ehdr));
+    ph[0].p_offset = 0x3000u; ph[0].p_filesz = 1u;
+    failures += expect_code("file range outside image",
+        m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_SEGBOUNDS);
+
+    make_valid_image(image);
+    ph = (struct m11_elf64_phdr *)(void *)(image + sizeof(struct m11_elf64_ehdr));
+    ph[0].p_align = 24u;
+    failures += expect_code("bad alignment",
+        m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_ALIGN);
+
+    make_valid_image(image);
+    ph = (struct m11_elf64_phdr *)(void *)(image + sizeof(struct m11_elf64_ehdr));
+    ph[0].p_vaddr = 0x0000800000000000ull;
+    failures += expect_code("segment outside user range",
+        m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_SEGRANGE);
+
+    if (failures != 0u) {
+        printf("M11 host tests failed: %u\n", failures);
+        return 1;
+    }
+    printf("M11 host tests passed.\n");
+    return 0;
+}
+STOP
+
+wc -l /tmp/test1.txt
+cp /tmp/test1.txt tests/m11/m11_host_test.c
+wc -l tests/m11/m11_host_test.c
+tail -3 tests/m11/m11_host_test.c
+cat > /tmp/mk11.txt << 'STOP'
+CC       ?= clang
+OBJDUMP  ?= objdump
+READELF  ?= readelf
+NM       ?= nm
+SHA256SUM ?= sha256sum
+
+HOST_CFLAGS := -std=c17 -Wall -Wextra -Werror -O2 -g \
+    -Iinclude/mcsos/user
+
+TARGET_CFLAGS := --target=x86_64-unknown-none -std=c17 \
+    -Wall -Wextra -Werror -O2 -g \
+    -ffreestanding -fno-builtin -fno-stack-protector \
+    -fno-pic -mno-red-zone -c \
+    -Iinclude/mcsos/user
+
+.PHONY: all host-test freestanding audit clean
+
+all: host-test freestanding audit
+
+host-test: build/m11_host_test
+	./build/m11_host_test | tee build/m11_host_test.log
+
+build/m11_host_test: kernel/user/m11_elf_loader.c tests/m11/m11_host_test.c
+	mkdir -p build
+	$(CC) $(HOST_CFLAGS) kernel/user/m11_elf_loader.c tests/m11/m11_host_test.c -o $@
+
+freestanding: build/m11_elf_loader.o
+
+build/m11_elf_loader.o: kernel/user/m11_elf_loader.c
+	mkdir -p build
+	$(CC) $(TARGET_CFLAGS) kernel/user/m11_elf_loader.c -o $@
+
+audit: build/m11_elf_loader.o
+	$(NM) -u build/m11_elf_loader.o > build/m11_nm_undefined.txt
+	test ! -s build/m11_nm_undefined.txt
+	$(READELF) -h build/m11_elf_loader.o > build/m11_readelf_header.txt
+	$(OBJDUMP) -t build/m11_elf_loader.o > build/m11_objdump.txt
+	grep m11_elf64_plan_load build/m11_objdump.txt
+	$(SHA256SUM) build/m11_elf_loader.o > build/m11_sha256.txt
+	cat build/m11_sha256.txt
 
 clean:
->rm -rf $(BUILD_DIR)
+	rm -f build/m11_host_test build/m11_elf_loader.o
+	rm -f build/m11_*.log build/m11_*.txt
+STOP
 
-distclean: clean
->rm -rf iso_root limine
-EOF
+wc -l /tmp/mk11.txt
+cp /tmp/mk11.txt Makefile.m11
+cat -A Makefile.m11 | grep -E "^\^I|^\s+\$" | head -5
+grep -P "^\t" Makefile.m11 | head -5
+cat >> Makefile.m11 << 'STOP'
+	$(SHA256SUM) build/m11_elf_loader.o > build/m11_sha256.txt
+	cat build/m11_sha256.txt
 
-head -5 Makefile
-make clean
-make build
-make panic
-make inspect
-make audit
-clang ... -c kernel/core/kmain.c
-clang -c kernel/core/kmain.c
-clang -Iinclude -c kernel/core/kmain.c
-clang -ffreestanding -m64 -Iinclude -c kernel/core/kmain.c -o kmain.o
-find . -name cpu.h
-clang -Ikernel/arch/x86_64/include -c kernel/core/kmain.c
-clang -ffreestanding -m64 -Ikernel/arch/x86_64/include -c kernel/core/kmain.c -o kmain.o
-clang -ffreestanding -m64 -Ikernel/arch/x86_64/include -Ikernel/include -c kernel/core/kmain.c -o kmain.o
-find kernel/include -type f
-find kernel/arch/x86_64/include -type f
-clang -ffreestanding -m64 -Ikernel/arch/x86_64/include -Ikernel/include -c kernel/core/kmain.c -o kmain.o
-ls -lh kmain.o
-clang -ffreestanding -m64 -Ikernel/arch/x86_64/include -Ikernel/include -c kernel/core/log.c -o log.o
-clang -ffreestanding -m64 -Ikernel/arch/x86_64/include -Ikernel/include -c kernel/core/panic.c -o panic.o
-clang -ffreestanding -m64 -Ikernel/arch/x86_64/include -Ikernel/include -c kernel/core/serial.c -o serial.o
-clang -ffreestanding -m64 -Ikernel/arch/x86_64/include -Ikernel/include -c kernel/lib/memory.c -o memory.o
-readelf -h kernel.elf
-make clean
-make build
-ls build/
-readelf -h build/kernel.elf
-make inspect
-make audit
-grep -n 'kmain\|kernel_panic_at' build/kernel.syms.txt
-grep -n 'cli\|hlt' build/kernel.disasm.txt | head
-make clean
-make build
-make panic
-make inspect
-make audit
-nano tools/scripts/m3_audit_elf.sh
-chmod +x tools/scripts/m3_audit_elf.sh
-make build
-./tools/scripts/m3_audit_elf.sh build/kernel.elf
-nano tools/scripts/m3_qemu_run.sh
-./tools/scripts/m3_qemu_run.sh build/mcsos.iso build/m3_serial.log
-chmod +x tools/scripts/*.sh
-./tools/scripts/m3_qemu_run.sh build/mcsos.iso build/m3_serial.log
-ls build/
-./tools/scripts/fetch_limine.sh
-make image
-cat Makefile
-make iso
-./tools/scripts/m3_qemu_run.sh build/mcsos.iso build/m3_serial.log
-find /usr/share -name 'OVMF*.fd' 2>/dev/null | sort
-cat tools/scripts/m3_qemu_run.sh
-OVMF_CODE=/usr/share/OVMF/OVMF_CODE_4M.fd OVMF_VARS=/usr/share/OVMF/OVMF_VARS_4M.fd ./tools/scripts/m3_qemu_run.sh build/mcsos.iso build/m3_serial.log
-cat build/m3_serial.log
-cat configs/limine/limine.conf
-grep -r "M3" kernel/core/kmain.c
-cat > configs/limine/limine.conf <<'EOF'
-timeout: 3
-serial: yes
+clean:
+	rm -f build/m11_host_test build/m11_elf_loader.o
+	rm -f build/m11_*.log build/m11_*.txt
+STOP
 
-/MCSOS 260502 M3
-    protocol: limine
-    path: boot():/boot/kernel.elf
-    cmdline: mcsos.version=260502 mcsos.milestone=M3 console=serial
-EOF
-
-make iso
-OVMF_CODE=/usr/share/OVMF/OVMF_CODE_4M.fd OVMF_VARS=/usr/share/OVMF/OVMF_VARS_4M.fd ./tools/scripts/m3_qemu_run.sh build/mcsos.iso build/m3_serial.log
-cat kernel/core/kmain.c
-cat kernel/core/log.c
-cat kernel/include/mcsos/kernel/log.h
-cat kernel/core/log.c
-cat kernel/include/mcsos/kernel/log.h
-cat kernel/core/serial.c
-cat linker.ld
-readelf -h build/kernel.elf | grep -E 'Entry|Class|Machine'
-grep -r "limine" kernel/ --include="*.c" --include="*.h" -l
-mkdir -p kernel/arch/x86_64
-cat > kernel/arch/x86_64/limine_requests.c <<'EOF'
-#include <stdint.h>
-
-/* Limine base revision — wajib ada agar Limine v11 memuat kernel */
-__attribute__((used, section(".limine_reqs")))
-static volatile uint64_t limine_base_revision[3] = {
-    0xf9562b2d5c95a6c8ULL,
-    0x6a7b384944536bfcULL,
-    3ULL   /* revision 3 */
-};
-
-/* Terminal/framebuffer request tidak dipakai M3 — hanya base revision */
-EOF
-
-cat > linker.ld <<'EOF'
-OUTPUT_FORMAT(elf64-x86-64)
-ENTRY(kmain)
-
-PHDRS
-{
-    text PT_LOAD FLAGS(5);
-    rodata PT_LOAD FLAGS(4);
-    data PT_LOAD FLAGS(6);
-}
-
-SECTIONS
-{
-    . = 0xffffffff80000000;
-    __kernel_start = .;
-
-    .text : ALIGN(4096)
-    {
-        *(.text .text.*)
-    } :text
-
-    .rodata : ALIGN(4096)
-    {
-        *(.rodata .rodata.*)
-        *(.limine_reqs)
-    } :rodata
-
-    .data : ALIGN(4096)
-    {
-        *(.data .data.*)
-    } :data
-
-    .bss : ALIGN(4096)
-    {
-        *(COMMON)
-        *(.bss .bss.*)
-    } :data
-
-    __kernel_end = .;
-}
-EOF
-
-make distclean
-make build
-make iso
-OVMF_CODE=/usr/share/OVMF/OVMF_CODE_4M.fd OVMF_VARS=/usr/share/OVMF/OVMF_VARS_4M.fd MCSOS_QEMU_TIMEOUT=20 ./tools/scripts/m3_qemu_run.sh build/mcsos.iso build/m3_serial.log
-git add kernel/arch/x86_64/limine_requests.c linker.ld configs/limine/limine.conf
+tail -8 Makefile.m11
+cat -n Makefile.m11
+# Potong file sampai baris 44 saja
+head -44 Makefile.m11 > /tmp/mk11_fix.txt
+cp /tmp/mk11_fix.txt Makefile.m11
+cat -n Makefile.m11
+make -f Makefile.m11 CC=clang host-test 2>&1 | tee build/m11_host_test.log
+make -f Makefile.m11 CC=clang freestanding 2>&1 | tee build/m11_freestanding.log
+make -f Makefile.m11 CC=clang audit 2>&1 | tee build/m11_audit.log
+git add include/mcsos/user/m11_elf_loader.h         kernel/user/m11_elf_loader.c         tests/m11/m11_host_test.c         Makefile.m11         scripts/m11_preflight.sh
 git status --short
-git commit -m "M3: add Limine base revision request, fix linker script, update limine.conf"
-git rev-parse HEAD
-make test
-cat tools/scripts/run_qemu.sh
-cat > tools/scripts/run_qemu.sh <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-ISO="build/mcsos.iso"
-LOG="build/qemu-serial.log"
-OVMF_VARS="build/OVMF_VARS.fd"
+git commit -m "M11: add ELF64 user loader, host unit test, Makefile, and preflight script
 
-find_first() {
-  for f in "$@"; do
-    if [ -f "$f" ]; then
-      printf '%s\n' "$f"
-      return 0
-    fi
-  done
-  return 1
-}
+- include/mcsos/user/m11_elf_loader.h: ELF64 subset structs, error codes, API
+- kernel/user/m11_elf_loader.c: m11_elf64_plan_load, validator, overflow checks
+- tests/m11/m11_host_test.c: 9 test cases, all PASS
+- Makefile.m11: host-test, freestanding, audit, clean targets
+- scripts/m11_preflight.sh: environment and M0-M10 readiness check
 
-OVMF_CODE="$(find_first \
-  /usr/share/OVMF/OVMF_CODE_4M.fd \
-  /usr/share/OVMF/OVMF_CODE.fd \
-  /usr/share/edk2/ovmf/OVMF_CODE.fd \
-  /usr/share/qemu/OVMF_CODE.fd || true)"
-
-OVMF_VARS_TEMPLATE="$(find_first \
-  /usr/share/OVMF/OVMF_VARS_4M.fd \
-  /usr/share/OVMF/OVMF_VARS.fd \
-  /usr/share/edk2/ovmf/OVMF_VARS.fd \
-  /usr/share/qemu/OVMF_VARS.fd || true)"
-
-if [ ! -f "$ISO" ]; then
-  echo "ERROR: $ISO tidak ditemukan." >&2
-  exit 1
-fi
-
-if [ -z "$OVMF_CODE" ]; then
-  echo "ERROR: OVMF_CODE tidak ditemukan." >&2
-  exit 1
-fi
-
-rm -f "$LOG"
+Checkpoint results:
+- C2 host test: 9/9 PASS
+- C3 freestanding: clang --target=x86_64-unknown-none OK
+- C4 audit: nm -u empty, ELF64, m11_elf64_plan_load present
+- SHA256: cdec4580bcee13788c67e965f81108ca49885e3216ea794c866d0fe02a22be7a"
+git log --oneline -3
+ls build/*.iso 2>/dev/null || echo "ISO tidak ada"
+ls build/*.img 2>/dev/null || echo "IMG tidak ada"
 mkdir -p build
-
-if [ -n "$OVMF_VARS_TEMPLATE" ]; then
-  cp "$OVMF_VARS_TEMPLATE" "$OVMF_VARS"
-  timeout 20s qemu-system-x86_64 \
-    -machine q35 \
-    -cpu qemu64 \
-    -m 512M \
-    -serial "file:$LOG" \
-    -display none \
-    -monitor none \
-    -no-reboot \
-    -no-shutdown \
-    -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
-    -drive "if=pflash,format=raw,file=$OVMF_VARS" \
-    -cdrom "$ISO" || true
-else
-  timeout 20s qemu-system-x86_64 \
-    -machine q35 \
-    -cpu qemu64 \
-    -m 512M \
-    -serial "file:$LOG" \
-    -display none \
-    -monitor none \
-    -no-reboot \
-    -no-shutdown \
-    -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
-    -cdrom "$ISO" || true
-fi
-
-if [ ! -s "$LOG" ]; then
-  echo "ERROR: serial log kosong: $LOG" >&2
-  exit 1
-fi
-
-grep -q 'MCSOS 260502 M3 kernel entered' "$LOG" || { echo "ERROR: marker 1 tidak ditemukan"; exit 1; }
-grep -q '\[M3\] selftest: basic invariants passed' "$LOG" || { echo "ERROR: marker 2 tidak ditemukan"; exit 1; }
-grep -q '\[M3\] ready for QEMU smoke test and GDB audit' "$LOG" || { echo "ERROR: marker 3 tidak ditemukan"; exit 1; }
-
-echo "OK: QEMU serial log valid: $LOG"
-EOF
-
-make test
-git add kernel/arch/x86_64/limine_requests.c         linker.ld         configs/limine/limine.conf         tools/scripts/run_qemu.sh         tools/scripts/m3_qemu_run.sh
+timeout 20s qemu-system-x86_64   -M q35   -m 256M   -no-reboot   -no-shutdown   -serial file:build/m11_qemu_serial.log   -display none   -cdrom build/mcsos.iso || true
+echo "--- isi serial log ---"
+cat build/m11_qemu_serial.log
+git add build/m11_qemu_serial.log 2>/dev/null || true
+git add -f build/m11_host_test.log build/m11_freestanding.log build/m11_audit.log build/m11_preflight.log 2>/dev/null || true
 git status --short
-git commit -m "M3: fix Limine base revision, linker script, limine.conf, dan run_qemu markers"
-git rev-parse HEAD
-cat .gitignore
-cat > .gitignore <<'EOF'
-# Generated build output
-build/
-iso_root/
-
-# Third party (fetched at build time)
-third_party/limine/
-
-# Object and binary files
-*.o
-*.d
-
-# Configs dikecualikan dari ignore
-!configs/
-!configs/**
-EOF
-
-git add .gitignore
-git add -f configs/limine/limine.conf
-git add kernel/arch/x86_64/limine_requests.c
-git add kernel/arch/x86_64/include/mcsos/arch/cpu.h
-git add kernel/core/log.c
-git add kernel/core/panic.c
-git add kernel/include/
-git add tools/scripts/m3_audit_elf.sh
-git add tools/scripts/m3_preflight.sh
-git add linker.ld
-git status --short
-git add -f configs/limine/limine.conf
-git add kernel/arch/x86_64/limine_requests.c
-git add Makefile
-git status --short
-git check-ignore -v configs/limine/limine.conf
-git check-ignore -v kernel/arch/x86_64/limine_requests.c
-git ls-files configs/limine/limine.conf
-git ls-files kernel/arch/x86_64/limine_requests.c
-ls -la configs/limine/
-ls -la kernel/arch/x86_64/
-git commit -m "M3: add source files, headers, scripts, fix Makefile dan gitignore"
-git rev-parse HEAD
-git log --oneline -5
-make distclean
-make build
-make iso
-make test
-pwd
-ls -la
-test -d .git && echo "OK: repository Git ditemukan"
-test -f Makefile && echo "OK: Makefile ditemukan"
-test -f linker.ld && echo "OK: linker.ld ditemukan"
-git status --short
-git log --oneline -5
-ls docs 2>/dev/null || true
-ls evidence 2>/dev/null || true
-cd ~/src
-ls -la
-test -d .git && echo "OK: Git ditemukan"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-nano kern
-nano kernel/arch/x86_64/idt.c
-nano kernel/arch/x86_64/isr.S
-nano kernel/core/trap.c
-nano kernel/core/kmain.c
-cat kernel/arch/x86_64/include/mcsos/arch/idt.h | grep -c "uint64_t"
-cat kernel/arch/x86_64/include/mcsos/arch/isr.h
-nano kernel/core/kmain.c
-nano kernel/include/mcsos/kernel/version.h
-nano Makefile
-grep -c "x86_64_idt_set_gate" kernel/arch/x86_64/idt.c
-grep "lidt\|IDT loaded" kernel/arch/x86_64/idt.c
-nano kernel/arch/x86_64/isr.S
-grep -c "isr_stub_" kernel/arch/x86_64/isr.S
-grep "iretq\|isr_common\|x86_64_exception_stubs" kernel/arch/x86_64/isr.S
-nano nano kernel/core/trap.c
-grep "x86_64_trap_dispatch\|KERNEL_PANIC\|vector == 3" kernel/core/trap.c
-nano kernel/core/kmain.c
-nano kernel/include/mcsos/kernel/version.h
-grep "M4\|idt_init\|idt_limit" kernel/core/kmain.c
-grep "MILESTONE" kernel/include/mcsos/kernel/version.h
-grep -n "SRC_S\|%.S\|breakpoint\|panic\|iretq\|lidt" Makefile
-nano Makefile
-grep -n "SRC_S\|%.S\|breakpoint\|iretq\|lidt" Makefile
-make clean
-make build
-cat -A Makefile | sed -n '40,50p'
-cat -A Makefile | sed -n '1,5p'
-sed -i '1s/^RECIPEPREFIX/.RECIPEPREFIX/' Makefile
-cat -A Makefile | sed -n '1,3p'
-make clean
-make build
-make breakpoint
-make panic
-make inspect
-nm -n build/kernel.elf | grep -E 'x86_64_idt_init|x86_64_trap_dispatch|x86_64_exception_stubs|isr_stub_14'
-objdump -d -Mintel build/kernel.elf | grep -E 'lidt|iretq' | head -10
-nm -u build/kernel.elf
-ls tools/scripts/
-ls limine/ 2>/dev/null || echo "limine dir tidak ada"
-cat limine.conf 2>/dev/null || find . -name "limine.conf" | head -5
-cat tools/scripts/make_iso.sh
-ls iso_root/boot/limine/
-bash tools/scripts/make_iso.sh
-nano tools/scripts/m4_qemu_run.sh
-chmod +x tools/scripts/m4_qemu_run.sh
-tools/scripts/m4_qemu_run.sh
-cat build/m4-qemu-serial.log
-make clean && make audit
-nano tools/scripts/m4_collect_evidence.sh
-chmod +x tools/scripts/m4_collect_evidence.sh
-tools/scripts/m4_collect_evidence.sh
-cat evidence/M4/manifest.txt
-git add kernel/arch/x86_64/idt.c
-git add kernel/arch/x86_64/isr.S
-git add kernel/arch/x86_64/include/mcsos/arch/idt.h
-git add kernel/arch/x86_64/include/mcsos/arch/isr.h
-git add kernel/core/trap.c
-git add kernel/core/kmain.c
-git add kernel/include/mcsos/kernel/version.h
-git add Makefile
-git add tools/scripts/
-git add evidence/M4/
-git status --short
-rm nano
-git commit -m "M4: add IDT, exception stubs, trap dispatcher, audit scripts, and evidence"
-git log --oneline -4
-cp build/kernel.breakpoint.elf iso_root/boot/kernel.elf
-bash tools/scripts/make_iso.sh
-tools/scripts/m4_qemu_run.sh build/mcsos.iso build/m4-breakpoint.log
-cat build/m4-breakpoint.log
-cp build/kernel.breakpoint.elf iso_root/boot/kernel.elf
-xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image --protective-msdos-label   iso_root -o build/mcsos-bp.iso
-third_party/limine/limine bios-install build/mcsos-bp.iso
-tools/scripts/m4_qemu_run.sh build/mcsos-bp.iso build/m4-breakpoint2.log
-cat build/m4-breakpoint2.log
-cp build/m4-breakpoint2.log evidence/M4/m4-breakpoint.log
-git add evidence/M4/m4-breakpoint.log
-git commit -m "M4: add breakpoint exception path evidence log"
-git log --oneline -3
-cd ~/src/mcsos
-git status --short
-git branch
-git checkout -b praktikum/m5-timer-irq
-git branch --show-current
-make clean
-mkdir -p include src scripts
-touch include/io.h
-touch include/pic.h
-touch include/pit.h
-touch src/pic.c
-touch src/pit.c
-nano include/io.h
-nano include/pic.h
-nano src/pic.c
-nano include/pit.h
-nano src/pit.c
-nano Makefile
-make clean
-make all
-find kernel -name "*.c"
-find kernel -name "*.h"
-mkdir -p kernel/arch/x86_64/include/mcsos/arch
-nano kernel/arch/x86_64/include/mcsos/arch/pic.h
-nano kernel/arch/x86_64/include/mcsos/arch/pit.h
-nano kernel/arch/x86_64/pic.c
-nano kernel/arch/x86_64/pit.c
-nano Makefile
-make clean
-make all
-nl -ba Makefile | sed -n '100,120p'
-nano Makefile
-grep -n "pic.c\|pit.c\|isr.S" Makefile
-nl -ba Makefile | sed -n '1,80p'
-find kernel -name "pic.c" -o -name "pit.c"
-make clean
-make all
-nano kernel/arch/x86_64/pit.c
-void timer_on_irq0(void) {
-}
-void timer_on_irq0(void) {
-}
-nano kernel/arch/x86_64/pit.c
-make clean
-make all
-sed -n '1,240p' kernel/arch/x86_64/isr.S
-sed -n '1,240p' kernel/core/trap.c
-sed -n '1,240p' kernel/arch/x86_64/idt.c
-sed -n '1,240p' kernel/core/kmain.c
-nano kernel/arch/x86_64/isr.S
-nano kernel/arch/x86_64/include/mcsos/arch/isr.h
-nano kernel/arch/x86_64/idt.c
-make clean
-make all
-nano kernel/arch/x86_64/idt.c
-make clean
-make all
-.global x86_64_irq_stubs
-.type x86_64_irq_stubs, @object
-.align 8
-x86_64_irq_stubs:
-.size x86_64_irq_stubs, . - x86_64_irq_stubs
-nano kernel/arch/x86_64/isr.S
-make clean
-make all
-nano kernel/arch/x86_64/isr.S
-make clean
-make all
-nano kernel/arch/x86_64/isr.S
-make clean
-make all
-tail -n 60 kernel/arch/x86_64/isr.S
-nano kernel/arch/x86_64/isr.S
-make clean
-make all
-nm -n build/kernel.elf | grep irq
-nm -n build/kernel.elf | grep pit
-nm -n build/kernel.elf | grep pic
-qemu-system-x86_64 -kernel build/kernel.elf -serial stdio
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-mkdir -p build/iso_root/boot
-mkdir -p build/iso_root/boot/limine
-cp build/kernel.elf build/iso_root/boot/
-ls limine
-apt update
-apt install -y git clang lld xorriso make nasm
-cd ~/src/mcsos
-git clone https://github.com/limine-bootloader/limine.git --branch=v7.x-binary --depth=1
-cd limine
-make
-cd ~/src/mcsos
-ls limine
-mkdir -p build/iso_root/boot
-mkdir -p build/iso_root/boot/limine
-cp build/kernel.elf build/iso_root/boot/
-nano build/iso_root/boot/limine/limine.conf
-cp limine/limine-bios.sys build/iso_root/boot/limine/
-cp limine/limine-bios-cd.bin build/iso_root/boot/limine/
-cp limine/limine-uefi-cd.bin build/iso_root/boot/limine/
-xorriso -as mkisofs -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table --efi-boot boot/limine/limine-uefi-cd.bin -efi-boot-part -efi-boot-image --protective-msdos-label build/iso_root -o build/mcsos.iso
-./limine/limine bios-install build/mcsos.iso
-ls build
-xorriso -as mkisofs -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table --efi-boot boot/limine/limine-uefi-cd.bin -efi-boot-part -efi-boot-image --protective-msdos-label build/iso_root -o build/mcsos.iso
-ls build/iso_root/boot/limine
-cp limine/limine-bios.sys build/iso_root/boot/limine/
-cp limine/limine-bios-cd.bin build/iso_root/boot/limine/
-cp limine/limine-uefi-cd.bin build/iso_root/boot/limine/
-ls -lah build/iso_root/boot/limine
-./limine/limine bios-install build/mcsos.iso
-ls -lah build/mcsos.iso
-xorriso -as mkisofs -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-ls -lah build/mcsos.iso
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-cp build/iso_root/boot/limine/limine.conf build/iso_root/boot/
-rm -f build/mcsos.iso
-xorriso -as mkisofs -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-cat build/iso_root/boot/limine.conf
-tree build/iso_root
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-ls -lah build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio -no-reboot -no-shutdown
-/limine.conf
-cp build/iso_root/boot/limine.conf build/iso_root/
-tree build/iso_root
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio -no-reboot -no-shutdown
-nano  build/iso_root/limine.conf
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-rm -f build/mcsos.iso
-cat build/iso_root/limine.conf
-cp build/iso_root/limine.conf build/iso_root/boot/limine.conf
-tree build/iso_root
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-ls -lah build/mcsos.iso
-xorriso -indev build/mcsos.iso -find /
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-nano build/iso_root/limine.conf
-cp build/iso_root/limine.conf build/iso_root/boot/limine.conf
-rm -rf build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-stat build/mcsos.iso
-cat > build/iso_root/limine.conf << 'EOF'
-TIMEOUT=5
-
-: MCSOS
-PROTOCOL=limine
-KERNEL_PATH=boot:///boot/kernel.elf
-EOF
-
-cp build/iso_root/limine.conf build/iso_root/boot/limine.conf
-cat build/iso_root/limine.conf
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-rm -f build/iso_root/limine.conf
-rm -f build/iso_root/boot/limine.conf
-cat > build/iso_root/boot/limine/limine.conf << 'EOF'
-TIMEOUT=5
-
-: MCSOS
-PROTOCOL=limine
-KERNEL_PATH=boot:///boot/kernel.elf
-EOF
-
-tree build/iso_root
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-rm -f build/iso_root/limine.conf
-rm -f build/iso_root/boot/limine.conf
-cat > build/iso_root/boot/limine/limine.conf << 'EOF'
-TIMEOUT=5
-
-: MCSOS
-PROTOCOL=limine
-KERNEL_PATH=boot:///boot/kernel.elf
-EOF
-
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-nano build/iso_root/boot/limine/limine.conf
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-xorriso -indev build/mcsos.iso -find /
-xorriso -indev build/mcsos.iso -cat /boot/limine/limine.conf
-TIMEOUT=0
-ENTRY MCSOS {
-}
-nano build/iso_root/boot/limine/limine.conf
-cat build/iso_root/boot/limine/limine.conf
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-nano build/iso_root/boot/limine/limine.conf 
-cat build/iso_root/boot/limine/limine.conf
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-/* cpu_sti(); */
-x86_64_idt_init();
-cpu_sti();
-qemu-system-x86_64 -cdrom build/mcsos.iso -boot d -serial stdio
-/boot/limine/limine.conf
-cat > build/iso_root/boot/limine/limine.conf << 'EOF'
-TIMEOUT=0
-
-/MCSOS
-    PROTOCOL=limine
-    KERNEL_PATH=boot:///boot/kernel.elf
-EOF
-
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-./limine/limine --version
-nano build/iso_root/boot/limine/limine.conf
-rm -f build/iso_root/limine.conf
-tree build/iso_root
-rm -f build/mcsos.iso
-xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table -o build/mcsos.iso build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64 -cdrom build/mcsos.iso -serial stdio
-cat build/iso_root/boot/limine/limine.conf
-timeout: 5
-/MCSOS M5
-cat > build/iso_root/boot/limine/limine.conf << 'EOF'
-timeout: 5
-
-/MCSOS M5
-    protocol: limine
-    kernel_path: boot():/boot/kernel.elf
-    kaslr: no
-EOF
-
-cat build/iso_root/boot/limine/limine.conf
-rm -f build/mcsos.iso
-xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -o build/mcsos.iso   build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64   -M q35   -m 256M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-ls -la limine/
-# Salin limine-bios.sys ke root iso_root juga
-cp limine/limine-bios.sys build/iso_root/
-# Cek struktur sekarang
-tree build/iso_root
-rm -f build/mcsos.iso
-xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   --protective-msdos-label   -o build/mcsos.iso   build/iso_root
-./limine/limine bios-install build/mcsos.iso
-qemu-system-x86_64   -M q35   -m 256M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-ls /usr/share/ovmf/ 2>/dev/null || ls /usr/share/qemu/ 2>/dev/null | grep -i ovmf
-rm -f build/mcsos.iso
-xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -eltorito-alt-boot   -e boot/limine/limine-uefi-cd.bin   -no-emul-boot   -isohybrid-gpt-basdat   -o build/mcsos.iso   build/iso_root
-qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-cp build/iso_root/boot/limine/limine.conf build/iso_root/limine.conf
-tree build/iso_root
-rm -f build/mcsos.iso
-xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -eltorito-alt-boot   -e boot/limine/limine-uefi-cd.bin   -no-emul-boot   -isohybrid-gpt-basdat   -o build/mcsos.iso   build/iso_root
-qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-rm -f build/mcsos.iso && xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -eltorito-alt-boot   -e boot/limine/limine-uefi-cd.bin   -no-emul-boot   -isohybrid-gpt-basdat   -o build/mcsos.iso   build/iso_root && echo "=== ISO BUILT ===" && ls -lah build/mcsos.iso && cat build/iso_root/limine.conf && qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-# Buat struktur EFI yang benar
-mkdir -p build/iso_root/EFI/BOOT
-cp limine/BOOTX64.EFI build/iso_root/EFI/BOOT/
-# Cek apakah file EFI tersedia
-ls limine/*.EFI 2>/dev/null || ls limine/*.efi 2>/dev/null || echo "File EFI tidak ditemukan, cek folder limine/"
-ls -la limine/
-rm -f build/mcsos.iso && xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -eltorito-alt-boot   -e boot/limine/limine-uefi-cd.bin   -no-emul-boot   -isohybrid-gpt-basdat   -o build/mcsos.iso   build/iso_root && qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -drive file=build/mcsos.iso,media=cdrom,if=ide   -serial stdio   -no-reboot   -no-shutdown
-tree build/iso_root
-rm -f build/mcsos.iso && xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -o build/mcsos.iso   build/iso_root && ./limine/limine bios-install build/mcsos.iso && qemu-system-x86_64   -m 256M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-file build/iso_root/boot/kernel.elf
-readelf -h build/iso_root/boot/kernel.elf | head -15
-cat > build/iso_root/limine.conf << 'EOF'
-serial: yes
-timeout: 5
-
-/MCSOS M5
-    protocol: limine
-    kernel_path: boot():/boot/kernel.elf
-    kaslr: no
-EOF
-
-rm -f build/mcsos.iso && xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -o build/mcsos.iso   build/iso_root && ./limine/limine bios-install build/mcsos.iso && qemu-system-x86_64   -m 256M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-./limine/limine bios-install --dry-run build/mcsos.iso 2>&1 || true
-ls -lah build/mcsos.iso
-isoinfo -l -i build/mcsos.iso | grep -i limine
-qemu-system-x86_64   -m 256M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown   -monitor telnet:127.0.0.1:1234,server,nowait   2>&1
-telnet 127.0.0.1 1234
-./limine/limine --version
-rm -f build/mcsos.iso && xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -hfsplus   -apm-block-size 2048   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part   --efi-boot-image   --protective-msdos-label   build/iso_root   -o build/mcsos.iso && ./limine/limine bios-install build/mcsos.iso && qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
-qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -cdrom build/mcsos.iso   -serial stdio   -debugcon stdio   -no-reboot   -no-shutdown
-qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown   -display sdl
-cp limine/limine-bios.sys build/iso_root/
-cp build/iso_root/boot/limine/limine.conf build/iso_root/limine.conf
-tree build/iso_root
-cat build/iso_root/limine.conf
-rm -f build/mcsos.iso && xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -hfsplus   -apm-block-size 2048   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part   --efi-boot-image   --protective-msdos-label   build/iso_root   -o build/mcsos.iso && ./limine/limine bios-install build/mcsos.iso && qemu-system-x86_64   -M q35   -m 256M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown   -display sdl
-file build/iso_root/EFI/BOOT/BOOTX64.EFI
-sha256sum build/iso_root/EFI/BOOT/BOOTX64.EFI
-sha256sum limine/BOOTX64.EFI
-xorriso --version
-xorriso -as mkisofs --help 2>&1 | grep -i hfsplus
-dd if=/dev/zero of=build/mcsos.img bs=1M count=64
-sgdisk -n 1:2048:131071 -t 1:ef00 -c 1:"EFI System" build/mcsos.img
-LOOP=$(losetup -f --show -P build/mcsos.img)
-echo "Loop device: $LOOP"
-mkfs.fat -F 32 ${LOOP}p1
-mkdir -p /tmp/esp
-mount ${LOOP}p1 /tmp/esp
-mkdir -p /tmp/esp/EFI/BOOT
-mkdir -p /tmp/esp/boot/limine
-cp limine/BOOTX64.EFI /tmp/esp/EFI/BOOT/
-cp limine/limine-bios.sys /tmp/esp/
-cp build/iso_root/boot/limine/limine.conf /tmp/esp/limine.conf
-cp build/iso_root/boot/kernel.elf /tmp/esp/boot/kernel.elf
-cat /tmp/esp/limine.conf
-umount /tmp/esp
-losetup -d $LOOP
-./limine/limine bios-install build/mcsos.img
-qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -drive file=build/mcsos.img,format=raw   -serial stdio   -no-reboot   -no-shutdown   -display sdl
-command -v sgdisk || echo "sgdisk tidak ada"
-fdisk -l build/mcsos.img
-sudo apt install -y gdisk
-rm -f build/mcsos.img
-dd if=/dev/zero of=build/mcsos.img bs=1M count=64
-sgdisk -n 1:2048:131071 -t 1:ef00 build/mcsos.img
-fdisk -l build/mcsos.img
-(echo g; echo n; echo 1; echo 2048; echo 131039; echo t; echo 1; echo w) | fdisk build/mcsos.img
-fdisk -l build/mcsos.img
-sudo apt install -y mtools
-rm -f build/mcsos.img
-dd if=/dev/zero of=build/mcsos.img bs=1M count=64
-mformat -i build/mcsos.img -F ::
-mmd -i build/mcsos.img ::EFI
-mmd -i build/mcsos.img ::EFI/BOOT
-mmd -i build/mcsos.img ::boot
-mmd -i build/mcsos.img ::boot/limine
-# Copy file-file penting
-mcopy -i build/mcsos.img limine/BOOTX64.EFI ::EFI/BOOT/BOOTX64.EFI
-mcopy -i build/mcsos.img limine/limine-bios.sys ::limine-bios.sys
-mcopy -i build/mcsos.img build/iso_root/limine.conf ::limine.conf
-mcopy -i build/mcsos.img build/iso_root/boot/kernel.elf ::boot/kernel.elf
-# Verifikasi isi image
-mdir -i build/mcsos.img ::
-ls -lah build/iso_root/boot/kernel.elf
-mdir -i build/mcsos.img ::boot/
-mcopy -v -i build/mcsos.img build/iso_root/boot/kernel.elf ::boot/kernel.elf
-mdir -i build/mcsos.img ::boot/
-qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -drive file=build/mcsos.img,format=raw,if=ide   -serial stdio   -no-reboot   -no-shutdown   -display sdl
-nano limine.conf
-xorriso -indev myos.iso -ls /
-7z l myos.iso
-rm -f build/mcsos.iso build/mcsos.img
-tree build/iso_root
-cat build/iso_root/limine.conf
-cat build/iso_root/boot/limine/limine.conf
-nano limine.conf
-cat -A build/iso_root/limine.conf
-nano build/iso_root/limine.conf
-cat > build/iso_root/limine.conf << 'EOF'
-timeout: 5
-
-/MCSOS M5
-    protocol: limine
-    kernel_path: boot():/boot/kernel.elf
-EOF
-
-cp build/iso_root/limine.conf build/iso_root/boot/limine/limine.conf
-cat -A build/iso_root/limine.conf
-rm -f build/mcsos.iso && xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -hfsplus   -apm-block-size 2048   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part   --efi-boot-image   --protective-msdos-label   build/iso_root   -o build/mcsos.iso && ./limine/limine bios-install build/mcsos.iso && qemu-system-x86_64   -M q35   -m 256M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown   -display sdl
-strings build/mcsos.iso | grep -A5 "timeout"
-strings build/mcsos.iso | grep -A5 "MCSOS"
-strings build/mcsos.iso | grep "kernel_path"
-rm -f build/mcsos.img
-dd if=/dev/zero of=build/mcsos.img bs=1M count=64
-printf "o\nn\np\n1\n2048\n\na\nt\nb\nw\n" | fdisk build/mcsos.img
-sudo losetup -o 1048576 /dev/loop0 build/mcsos.img
-sudo mkfs.fat -F 32 /dev/loop0
-sudo mkdir -p /mnt/mcsos
-sudo mount /dev/loop0 /mnt/mcsos
-sudo mkdir -p /mnt/mcsos/EFI/BOOT
-sudo mkdir -p /mnt/mcsos/boot/limine
-sudo cp limine/BOOTX64.EFI /mnt/mcsos/EFI/BOOT/
-sudo cp limine/limine-bios.sys /mnt/mcsos/
-sudo cp build/iso_root/limine.conf /mnt/mcsos/
-sudo cp build/iso_root/boot/kernel.elf /mnt/mcsos/boot/
-ls -la /mnt/mcsos/
-cat /mnt/mcsos/limine.conf
-sudo umount /mnt/mcsos
-sudo losetup -d /dev/loop0
-./limine/limine bios-install build/mcsos.img
-qemu-system-x86_64   -M q35   -m 256M   -bios /usr/share/ovmf/OVMF.fd   -drive file=build/mcsos.img,format=raw   -serial stdio   -no-reboot   -no-shutdown   -display sdl
-git branch --show-current
-ls src/
-ls include/
-make grade 2>&1 | tail -30
-ls src/
-ls include/
-cat Makefile
-find . -name "*.c" -o -name "*.S" -o -name "*.h" | grep -v build | grep -v limine | grep -v ".git"
-make clean && make all 2>&1
-cp build/kernel.elf build/iso_root/boot/kernel.elf
-mkdir -p build/iso_root/boot/limine
-mkdir -p build/iso_root/EFI/BOOT
-cp build/kernel.elf build/iso_root/boot/kernel.elf
-cp limine/limine-bios-cd.bin build/iso_root/boot/limine/
-cp limine/limine-bios.sys build/iso_root/boot/limine/
-cp limine/limine-uefi-cd.bin build/iso_root/boot/limine/
-cp limine/BOOTX64.EFI build/iso_root/EFI/BOOT/
-cp limine/limine-bios.sys build/iso_root/
-cat > build/iso_root/limine.conf << 'EOF'
-timeout: 5
-
-/MCSOS M5
-    protocol: limine
-    kernel_path: boot():/boot/kernel.elf
-
-cat > build/iso_root/limine.conf << 'EOF'
-timeout: 5
-
-/MCSOS M5
-    protocol: limine
-    kernel_path: boot():/boot/kernel.elf
-EOF
-
-cat > build/iso_root/limine.conf << 'EOF'
-timeout: 5
-
-/MCSOS M5
-    protocol: limine
-    kernel_path: boot():/boot/kernel.elf
-EOF
-
-cp build/iso_root/limine.conf build/iso_root/boot/limine/limine.conf
-tree build/iso_root
-rm -f build/mcsos.iso && xorriso -as mkisofs   -R -r -J   -b boot/limine/limine-bios-cd.bin   -no-emul-boot   -boot-load-size 4   -boot-info-table   -hfsplus   -apm-block-size 2048   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part   --efi-boot-image   --protective-msdos-label   build/iso_root   -o build/mcsos.iso && ./limine/limine bios-install build/mcsos.iso && qemu-system-x86_64   -M q35   -m 256M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown   -display sdl
-rm -rf limine
-git clone https://github.com/limine-bootloader/limine.git   --branch=v5.x-branch-binary   --depth=1
-make -C limine
-./limine/limine --version
-ls limine/limine
-ls limine/limine-deploy
-limine.cfg
-boot/limine/
-build/mcsos.iso
-tree -L 3 ~/src/mcsos
-src/
-build/
-limine/
-kernel/
-limine.cfg
-Makefile
-ls -R
-ls build
-ls kernel
-ls src
-cat limine.cfg
-ls -R
-ls
-ls build
-cat limine.cfg
-cat Makefile
-ls build
-/boot/kernel.elf
-ls iso_root/boot
-qemu-system-x86_64 -cdrom build/mcsos.iso -m 512M -debugcon stdio
-ls build
-cat limine.cfg
-Branch praktikum/m5-timer-irq sudah dibuat
-cd ~/mcsos
-git checkout -b praktikum/m5-timer-irq
-find ~ -name ".git" -maxdepth 4 -type d 2>/dev/null
-ls ~
-cd ~/src/mcsos
-git status --short
-git checkout -b praktikum/m5-timer-irq
-git checkout praktikum/m5-timer-irq
-git branch --show-current
-make clean && make all 2>&1 | tail -20
-nm -u build/kernel.elf
-nm -n build/kernel.elf | grep -E "pic_remap|pit_configure|timer_on_irq0|isr_stub_32"
-objdump -d -Mintel build/kernel.elf | grep -E "outb|sti|hlt" | head -10
-objdump -d -Mintel build/kernel.elf | grep -E "^\s+[0-9a-f]+:\s+(fb|f4)\s" | head -10
-cat kernel/core/kmain.c
-cat kernel/arch/x86_64/include/mcsos/arch/cpu.h
-sed -i 's/static inline void cpu_cli/static inline void cpu_sti(void) {\n    __asm__ volatile ("sti" : : : "memory");\n}\nstatic inline void cpu_cli/' kernel/arch/x86_64/include/mcsos/arch/cpu.h
-cat kernel/arch/x86_64/include/mcsos/arch/pic.h
-cat kernel/arch/x86_64/include/mcsos/arch/pit.h
-nano kernel/core/kmain.c
-make clean && make all 2>&1 | tail -5
-objdump -d -Mintel build/kernel.elf | grep -E "sti|hlt"
-make run 2>&1 | head -30
-cat Makefile | grep -E "^run|^qemu"
-ls build/
-grep -E "iso|limine|xorriso" Makefile | head -20
-command -v xorriso && echo "OK" || echo "TIDAK ADA"
-ls limine/
-cat limine.conf
-mkdir -p build/iso_root/boot/limine
-mkdir -p build/iso_root/EFI/BOOT
-cp build/kernel.elf build/iso_root/boot/kernel.elf
-cp limine/limine-bios.sys limine/limine-bios-cd.bin limine/limine-uefi-cd.bin build/iso_root/boot/limine/
-cp limine/BOOTX64.EFI build/iso_root/EFI/BOOT/
-cat > build/iso_root/boot/limine/limine.conf << 'EOF'
-timeout=5
-
-/MCSOS M5
-    PROTOCOL=limine
-    KERNEL_PATH=boot:///boot/kernel.elf
-    KASLR=no
-EOF
-
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -5
-ls -lah build/mcsos.iso
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown   -display none 2>&1 | head -40
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -40
-ls build/iso_root/
-ls build/iso_root/boot/limine/
-cp build/iso_root/boot/limine/limine.conf build/iso_root/limine.conf
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown   -display none 2>&1 | head -40
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -20
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -20
-cat build/iso_root/limine.conf
-cat > build/iso_root/limine.conf << 'EOF'
-timeout=5
-
-[MCSOS M5]
-protocol=limine
-kernel_path=boot:///boot/kernel.elf
-kaslr=no
-EOF
-
-cat build/iso_root/limine.conf
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -40
-ls limine/
-./limine/limine bios-install build/mcsos.iso 2>&1 || true
-./limine/limine --version 2>&1 || limine/limine --version 2>&1 || true
-cp build/iso_root/limine.conf build/iso_root/boot/limine/limine.conf
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -20
-xorriso -indev build/mcsos.iso -find / -type f 2>/dev/null | grep -v "^xorriso"
-./limine/limine bios-install build/mcsos.iso 2>&1
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -20
-cat build/iso_root/limine.conf
-echo "---"
-cat build/iso_root/boot/limine/limine.conf
-echo "---"
-cat kernel/core/kmain.c
-echo "---"
-ls -la build/iso_root/
-ls -la build/iso_root/boot/
-ls -la build/iso_root/boot/limine/
-cat limine/CONFIG.md 2>/dev/null | head -30 || find limine/ -name "*.md" | head -5
-find limine/ -name "*.txt" -o -name "*.cfg" -o -name "*.conf" 2>/dev/null
-grep -r "config" limine/limine.h | head -20
-cp build/iso_root/limine.conf build/iso_root/limine.cfg
-cp build/iso_root/limine.conf build/iso_root/boot/limine/limine.cfg
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -20
-cat > build/iso_root/limine.cfg << 'EOF'
-timeout=5
-
-:MCSOS M5
-    protocol=limine
-    kernel_path=boot:///boot/kernel.elf
-    kaslr=no
-EOF
-
-cp build/iso_root/limine.cfg build/iso_root/boot/limine/limine.cfg
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -20
-cat > build/iso_root/limine.cfg << 'EOF'
-timeout=5
-
-:MCSOS M5
-    protocol=limine
-    kernel_path=boot:///boot/kernel.elf
-    kaslr=no
-EOF
-
-cp build/iso_root/limine.cfg build/iso_root/boot/limine/limine.cfg
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -20
-printf 'timeout=5\n\n:MCSOS M5\nprotocol=limine\nkernel_path=boot:///boot/kernel.elf\nkaslr=no\n' > build/iso_root/limine.cfg
-cp build/iso_root/limine.cfg build/iso_root/boot/limine/limine.cfg
-cat build/iso_root/limine.cfg
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -40
-printf 'timeout=5\n\n:MCSOS M5\nPROTOCOL=limine\nKERNEL_PATH=boot:///boot/kernel.elf\nKASLR=no\n' > build/iso_root/limine.cfg
-cp build/iso_root/limine.cfg build/iso_root/boot/limine/limine.cfg
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -40
-cat kernel/core/trap.c
-cat > kernel/core/trap.c << 'EOF'
-#include <stdint.h>
-#include <mcsos/arch/idt.h>
-#include <mcsos/arch/pic.h>
-#include <mcsos/arch/pit.h>
-#include <mcsos/kernel/log.h>
-#include <mcsos/kernel/panic.h>
-
-static const char *exception_names[32] = {
-    "#DE Divide Error",
-    "#DB Debug",
-    "NMI Interrupt",
-    "#BP Breakpoint",
-    "#OF Overflow",
-    "#BR Bound Range Exceeded",
-    "#UD Invalid Opcode",
-    "#NM Device Not Available",
-    "#DF Double Fault",
-    "Coprocessor Segment Overrun",
-    "#TS Invalid TSS",
-    "#NP Segment Not Present",
-    "#SS Stack Segment Fault",
-    "#GP General Protection Fault",
-    "#PF Page Fault",
-    "Reserved",
-    "#MF x87 Floating-Point Exception",
-    "#AC Alignment Check",
-    "#MC Machine Check",
-    "#XM SIMD Floating-Point Exception",
-    "#VE Virtualization Exception",
-    "#CP Control Protection Exception",
-    "Reserved", "Reserved", "Reserved", "Reserved",
-    "Reserved", "Reserved",
-    "#HV Hypervisor Injection Exception",
-    "#VC VMM Communication Exception",
-    "#SX Security Exception",
-    "Reserved"
-};
-
-static uint64_t trap_count;
-
-static const char *trap_name(uint64_t vector) {
-    if (vector < 32u) return exception_names[vector];
-    return "external-irq";
-}
-
-uint64_t m4_trap_count_for_test(void) { return trap_count; }
-
-static void log_trap_frame(const x86_64_trap_frame_t *frame) {
-    log_key_value_hex64("trap_vector", frame->vector);
-    log_key_value_hex64("trap_rip",    frame->rip);
-}
-
-void x86_64_trap_dispatch(x86_64_trap_frame_t *frame) {
-    KERNEL_ASSERT(frame != (x86_64_trap_frame_t *)0);
-    ++trap_count;
-
-    if (frame->vector == 3u) {
-        log_writeln("[M5] breakpoint handled; returning");
-        return;
-    }
-
-    if (frame->vector >= 32u && frame->vector <= 47u) {
-        uint8_t irq = (uint8_t)(frame->vector - 32u);
-        if (irq == 0u) {
-            timer_on_irq0();
-        }
-        pic_send_eoi(irq);
-        return;
-    }
-
-    log_write("[M5] exception: ");
-    log_writeln(trap_name(frame->vector));
-    log_trap_frame(frame);
-    KERNEL_PANIC("unrecoverable CPU exception", frame->vector);
-}
-EOF
-
-make clean && make all 2>&1 | tail -5
-cp build/kernel.elf build/iso_root/boot/kernel.elf
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -40
-mkdir -p build/iso_root/boot/limine
-mkdir -p build/iso_root/EFI/BOOT
-cp build/kernel.elf build/iso_root/boot/kernel.elf
-cp limine/limine-bios.sys limine/limine-bios-cd.bin limine/limine-uefi-cd.bin build/iso_root/boot/limine/
-cp limine/BOOTX64.EFI build/iso_root/EFI/BOOT/
-printf 'timeout=5\n\n:MCSOS M5\nPROTOCOL=limine\nKERNEL_PATH=boot:///boot/kernel.elf\nKASLR=no\n' > build/iso_root/limine.cfg
-cp build/iso_root/limine.cfg build/iso_root/boot/limine/limine.cfg
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -40
-cat kernel/arch/x86_64/pit.c
-cat > kernel/arch/x86_64/pit.c << 'EOF'
-#include <mcsos/arch/io.h>
-#include <mcsos/arch/pit.h>
-#include <mcsos/kernel/log.h>
-
-#define PIT_BASE_FREQUENCY 1193182
-#define PIT_CHANNEL0 0x40
-#define PIT_COMMAND  0x43
-
-static volatile uint64_t g_ticks = 0;
-
-void pit_configure_hz(uint32_t hz) {
-    uint32_t divisor = PIT_BASE_FREQUENCY / hz;
-    outb(PIT_COMMAND, 0x36);
-    outb(PIT_CHANNEL0, divisor & 0xFF);
-    outb(PIT_CHANNEL0, (divisor >> 8) & 0xFF);
-}
-
-void timer_on_irq0(void) {
-    g_ticks++;
-    if ((g_ticks % 100) == 0) {
-        log_write("[MCSOS:TIMER] ticks=");
-        log_write_dec64(g_ticks);
-        log_writeln("");
-    }
-}
-EOF
-
-grep -r "dec64\|write_dec" kernel/include/ kernel/core/
-grep -r "^void log_" kernel/include/ kernel/core/
-cat > kernel/arch/x86_64/pit.c << 'EOF'
-#include <mcsos/arch/io.h>
-#include <mcsos/arch/pit.h>
-#include <mcsos/kernel/log.h>
-
-#define PIT_BASE_FREQUENCY 1193182
-#define PIT_CHANNEL0 0x40
-#define PIT_COMMAND  0x43
-
-static volatile uint64_t g_ticks = 0;
-
-void pit_configure_hz(uint32_t hz) {
-    uint32_t divisor = PIT_BASE_FREQUENCY / hz;
-    outb(PIT_COMMAND, 0x36);
-    outb(PIT_CHANNEL0, divisor & 0xFF);
-    outb(PIT_CHANNEL0, (divisor >> 8) & 0xFF);
-}
-
-void timer_on_irq0(void) {
-    g_ticks++;
-    if ((g_ticks % 100) == 0) {
-        log_key_value_hex64("[MCSOS:TIMER] ticks", g_ticks);
-    }
-}
-EOF
-
-make clean && make all 2>&1 | tail -5
-mkdir -p build/iso_root/boot/limine build/iso_root/EFI/BOOT
-cp build/kernel.elf build/iso_root/boot/kernel.elf
-cp limine/limine-bios.sys limine/limine-bios-cd.bin limine/limine-uefi-cd.bin build/iso_root/boot/limine/
-cp limine/BOOTX64.EFI build/iso_root/EFI/BOOT/
-printf 'timeout=5\n\n:MCSOS M5\nPROTOCOL=limine\nKERNEL_PATH=boot:///boot/kernel.elf\nKASLR=no\n' > build/iso_root/limine.cfg
-cp build/iso_root/limine.cfg build/iso_root/boot/limine/limine.cfg
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -40
-git add -A
-git commit -m "M5: add PIC remap, PIT 100Hz, IRQ0 timer tick, update trap dispatcher"
-git log --oneline -3
-git rm --cached limine
-git commit -m "M5: remove limine embedded repo from index, use as plain directory"
-readelf -h build/kernel.elf > build/readelf-header.txt
-readelf -S build/kernel.elf > build/readelf-sections.txt
-nm -u build/kernel.elf > build/undefined.txt
-nm -n build/kernel.elf > build/symbols.txt
-cat build/readelf-header.txt | grep -E "Class|Machine|Entry"
-cat build/undefined.txt
-mkdir -p build/iso_root/boot/limine build/iso_root/EFI/BOOT
-cp build/kernel.elf build/iso_root/boot/kernel.elf
-cp limine/limine-bios.sys limine/limine-bios-cd.bin limine/limine-uefi-cd.bin build/iso_root/boot/limine/
-cp limine/BOOTX64.EFI build/iso_root/EFI/BOOT/
-printf 'timeout=5\n\n:MCSOS M5\nPROTOCOL=limine\nKERNEL_PATH=boot:///boot/kernel.elf\nKASLR=no\n' > build/iso_root/limine.cfg
-cp build/iso_root/limine.cfg build/iso_root/boot/limine/limine.cfg
-xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -o build/mcsos.iso build/iso_root 2>&1 | tail -3
-./limine/limine bios-install build/mcsos.iso 2>&1 | tail -3
-qemu-system-x86_64   -M q35   -m 512M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | head -50 | tee build/m5-qemu.log
-cat build/m5-qemu.log
-git add build/readelf-header.txt build/readelf-sections.txt build/undefined.txt build/symbols.txt build/m5-qemu.log
-git commit -m "M5: add evidence - readelf, symbols, undefined, QEMU log"
-git log --oneline -3
-mkdir -p evidence
-cp build/readelf-header.txt build/readelf-sections.txt build/undefined.txt build/symbols.txt build/m5-qemu.log evidence/
-git add evidence/
-git commit -m "M5: add evidence - readelf, symbols, undefined, QEMU log"
-git log --oneline -3
-nm -n build/kernel.elf | grep isr_stub | head -5
-nm -n build/kernel.elf | grep isr_stub | tail -5
-nm -n build/kernel.elf | grep isr_stub | wc -l
-cp /path/ke/m5-failure-analysis.md evidence/m5-failure-analysis.md
-git add evidence/m5-failure-analysis.md
-git commit -m "M5: add failure mode analysis"
-nano evidence/m5-failure-analysis.md
-# paste isi file, lalu Ctrl+O, Enter, Ctrl+X
-git add evidence/m5-failure-analysis.md
-git commit -m "M5: add failure mode analysis"
-git log --oneline -4
-cat > evidence/m5-failure-analysis.md << 'ENDOFFILE'
-# Analisis Failure Mode Praktikum M5
-## MCSOS — External Interrupt, PIC Remap, dan PIT Timer Tick
-
-**Nama mata kuliah**: Praktikum Sistem Operasi Lanjut  
-**Milestone**: M5  
-**Sistem**: MCSOS versi 260502  
-
----
-
-## Failure Mode 1 — IRQ0 Masuk Sebelum IDT Valid (Triple Fault)
-
-### Deskripsi
-Jika `cpu_sti()` dipanggil sebelum `x86_64_idt_init()` selesai, interrupt IRQ0 dari PIT dapat masuk ke prosesor saat IDT belum dimuat atau gate vector 32 belum terdaftar. Prosesor tidak menemukan handler yang valid, menyebabkan exception lain (double fault), dan jika handler double fault pun tidak valid, terjadi **triple fault** yang menyebabkan QEMU reset tanpa pesan apapun.
-
-### Gejala
-- QEMU langsung reboot atau layar hitam tanpa log serial.
-- Dengan flag `-no-reboot -no-shutdown`, QEMU berhenti tanpa output.
-- Tidak ada log `[M5] idt: loaded` yang muncul sebelum reboot.
-
-### Mitigasi
-Urutan boot yang benar:
-
-cat > evidence/m5-failure-analysis.md << 'EOF'
-# Analisis Failure Mode Praktikum M5
-
-## Failure Mode 1 — Triple Fault Sebelum IDT Valid
-
-Deskripsi: Jika cpu_sti() dipanggil sebelum x86_64_idt_init() selesai, IRQ0 masuk saat IDT belum siap, menyebabkan double fault lalu triple fault, QEMU reset tanpa log.
-
-Gejala: QEMU reboot tanpa output serial. Tidak ada log [M5] idt: loaded sebelum reboot.
-
-Mitigasi: Urutan boot wajib: cpu_cli -> idt_init -> pic_remap -> pic_mask_all -> pic_unmask_irq(0) -> pit_configure_hz -> cpu_sti. Sudah diimplementasikan di kmain.c MCSOS M5.
-
----
-
-## Failure Mode 2 — EOI Tidak Dikirim (Tick Hanya Sekali)
-
-Deskripsi: Jika pic_send_eoi() tidak dipanggil setelah handler IRQ0, PIC memblokir semua IRQ berikutnya sehingga tick hanya muncul satu kali.
-
-Gejala: Serial log hanya menampilkan ticks=0x64 satu kali lalu berhenti, kernel tidak panic tapi timer mati.
-
-Mitigasi: pic_send_eoi(irq) wajib dipanggil di akhir setiap handler IRQ di trap.c. Sudah diimplementasikan, terbukti tick terus bertambah di QEMU log.
-
----
-
-## Failure Mode 3 — PIC Belum Diremap atau IRQ0 Masked
-
-Deskripsi: Jika PIC belum diremap, IRQ0 masuk vector 8 (double fault) dan kernel panic. Jika pic_unmask_irq(0) tidak dipanggil, IRQ0 diblokir PIC dan tidak ada tick sama sekali.
-
-Gejala: Kondisi A: kernel panic dengan panic_code=0x08 setelah cpu_sti(). Kondisi B: log berhenti di [M5] sti: enabling interrupts tanpa tick.
-
-Mitigasi: Urutan lengkap: pic_remap -> pic_mask_all -> pic_unmask_irq(0) -> pit_configure_hz -> cpu_sti. Sudah benar di MCSOS M5, dibuktikan tick periodik muncul di QEMU log.
-
----
-
-## Ringkasan
-
-Failure Mode 1: Triple fault sebelum IDT valid - STATUS: Dimitigasi
-Failure Mode 2: EOI tidak dikirim, tick hanya sekali - STATUS: Dimitigasi  
-Failure Mode 3: PIC belum remap atau IRQ0 masked - STATUS: Dimitigasi
-EOF
-
-git add evidence/m5-failure-analysis.md
-git commit -m "M5: add failure mode analysis"
-git log --oneline -4
-cd ~/mcsos
-sudo apt install -y grub-pc-bin grub-common grub2-common xorriso mtools
-mkdir -p isodir/boot/grub
-cat > isodir/boot/grub/grub.cfg <<'EOF'
-set timeout=0
-set default=0
-
-menuentry "MCSOS M6" {
-    multiboot2 /boot/kernel.elf
-    boot
-}
-EOF
-
-cp build/kernel.elf isodir/boot/kernel.elf
-grub-mkrescue -o build/mcsos.iso isodir 2>&1
-cat >> Makefile <<'EOF'
-
-build/mcsos.iso: build/kernel.elf
-	mkdir -p isodir/boot/grub
-	cp build/kernel.elf isodir/boot/kernel.elf
-	cp isodir/boot/grub/grub.cfg isodir/boot/grub/grub.cfg 2>/dev/null || true
-	grub-mkrescue -o build/mcsos.iso isodir 2>&1
-
-run-qemu-smoke: build/mcsos.iso
-	qemu-system-x86_64 \
-		-cdrom build/mcsos.iso \
-		-serial stdio \
-		-display none \
-		-no-reboot \
-		-m 128M 2>&1 | tee build/m6_qemu.log
-EOF
-
-make clean && make all
-mkdir -p isodir/boot/grub
-cat > isodir/boot/grub/grub.cfg <<'EOF'
-set timeout=0
-set default=0
-
-menuentry "MCSOS M6" {
-    multiboot2 /boot/kernel.elf
-    boot
-}
-EOF
-
-cp build/kernel.elf isodir/boot/kernel.elf
-grub-mkrescue -o build/mcsos.iso isodir 2>&1
-qemu-system-x86_64     -cdrom build/mcsos.iso     -serial stdio     -display none     -no-reboot     -m 128M 2>&1 | tee build/m6_qemu.log
-cat build/m6_qemu.log
-readelf -h build/kernel.elf
-grep -c "multiboot2" isodir/boot/grub/grub.cfg
-objdump -d build/kernel.elf | head -30
-qemu-system-x86_64     -cdrom build/mcsos.iso     -serial stdio     -display none     -no-reboot     -m 128M     -machine q35 2>&1 | tee build/m6_qemu.log
-cat build/m6_qemu.log
-cat > src/boot.S <<'EOF'
-.set MB2_MAGIC,      0xe85250d6
-.set MB2_ARCH,       0
-.set MB2_HEADER_LEN, (mb2_header_end - mb2_header_start)
-.set MB2_CHECKSUM,   -(MB2_MAGIC + MB2_ARCH + MB2_HEADER_LEN)
-
-.section .multiboot2, "a"
-.align 8
-mb2_header_start:
-    .long MB2_MAGIC
-    .long MB2_ARCH
-    .long MB2_HEADER_LEN
-    .long MB2_CHECKSUM
-    .short 0
-    .short 0
-    .long  8
-mb2_header_end:
-
-.section .bss
-.align 4096
-pml4:   .space 4096
-pdpt:   .space 4096
-pd:     .space 4096
-
-.align 16
-stack_bottom:
-    .space 16384
-stack_top:
-
-.section .text
-.code32
-.global _start
-_start:
-    /* Setup page tables: identity map first 1GB */
-    movl $pdpt, %eax
-    orl  $3, %eax
-    movl %eax, pml4
-
-    movl $pd, %eax
-    orl  $3, %eax
-    movl %eax, pdpt
-
-    /* Map 512 x 2MB pages = 1GB */
-    movl $0, %ecx
-.fill_pd:
-    movl %ecx, %eax
-    shll $21, %eax
-    orl  $0x83, %eax
-    movl %eax, pd(,%ecx,8)
-    incl %ecx
-    cmpl $512, %ecx
-    jne  .fill_pd
-
-    /* Load PML4 into CR3 */
-    movl $pml4, %eax
-    movl %eax, %cr3
-
-    /* Enable PAE */
-    movl %cr4, %eax
-    orl  $0x20, %eax
-    movl %eax, %cr4
-
-    /* Enable long mode in EFER */
-    movl $0xC0000080, %ecx
-    rdmsr
-    orl  $0x100, %eax
-    wrmsr
-
-    /* Enable paging + protected mode */
-    movl %cr0, %eax
-    orl  $0x80000001, %eax
-    movl %eax, %cr0
-
-    /* Jump to 64-bit code */
-    lgdt gdt_ptr
-    ljmp $0x08, $_start64
-
-.code64
-_start64:
-    movw $0x10, %ax
-    movw %ax, %ds
-    movw %ax, %es
-    movw %ax, %fs
-    movw %ax, %gs
-    movw %ax, %ss
-    movabsq $stack_top, %rsp
-    call kernel_main
-.hang:
-    hlt
-    jmp .hang
-
-.section .data
-.align 8
-gdt:
-    .quad 0x0000000000000000   /* null */
-    .quad 0x00af9a000000ffff   /* code 64-bit */
-    .quad 0x00cf92000000ffff   /* data */
-gdt_ptr:
-    .word gdt_ptr - gdt - 1
-    .long gdt
-EOF
-
-make clean && make all
-cp build/kernel.elf isodir/boot/kernel.elf
-grub-mkrescue -o build/mcsos.iso isodir 2>&1
-qemu-system-x86_64     -cdrom build/mcsos.iso     -serial stdio     -display none     -no-reboot     -m 128M 2>&1 | tee build/m6_qemu.log
-cd ~/mcsos
-git add .
-git commit -m "m6: QEMU smoke test PASS - PMM bitmap allocator lengkap"
-git log --oneline
-cat > .gitignore <<'EOF'
-build/
-isodir/boot/kernel.elf
-EOF
-
-git add .gitignore
-git commit -m "m6: tambah .gitignore"
-# Cek file ada atau tidak
-find . -name "pmm.h" -o -name "pmm.c" -o -name "test_pmm_host.c" -o -name "check_m6_static.sh" | sort
-# Jalankan audit statis
-./scripts/check_m6_static.sh 2>&1
-# Cek unresolved symbol
-nm -u build/pmm.o 2>&1
-# Cek git status
-git log --oneline -5
-git diff --stat HEAD~1 2>/dev/null || git status --short
-# Konfirmasi nm kosong
-nm -u build/pmm.o
-# Konfirmasi log QEMU ada
-grep -E "\[m6\]|pmm" build/m6_qemu.log 2>/dev/null | head -10
-# Konfirmasi readelf
-readelf -h build/*.elf 2>/dev/null | grep "Type\|Entry"
-sed -n '23,27p' scripts/check_m6_static.sh | cat -A
-cat -n scripts/check_m6_static.sh
-# Hapus baris 25 dan 26
-sed -i '25,26d' scripts/check_m6_static.sh
-# Verifikasi hasilnya
-cat -n scripts/check_m6_static.sh
-chmod +x scripts/check_m6_static.sh
-./scripts/check_m6_static.sh
-git add scripts/check_m6_static.sh
-git commit -m "m6: fix stray EOF and chmod in check_m6_static.sh"
-git log --oneline -3
-cd ~/mcsos
-git switch -c m7-vmm
-git log --oneline -3
-nano include/vmm.h
-sed -n '1,60p' include/vmm.h
-nano src/vmm.c
-sed -n '1,30p' src/vmm.c
-nano tests/test_vmm_host.c
-grep -n "vmm_map_page\|vmm_query_page\|vmm_unmap_page" tests/test_vmm_host.c
-cat -n Makefile
-nano Makefile
-cat >> Makefile <<'EOF'
-
-# === M7 VMM targets ===
-HOSTCC_M7_FLAGS := -std=c17 -Wall -Wextra -Werror -DMCSOS_HOST_TEST -Iinclude
-
-build/vmm.o: src/vmm.c include/vmm.h include/types.h
-	mkdir -p build
-	$(CC) $(CFLAGS) -c src/vmm.c -o build/vmm.o
-
-build/test_vmm_host: src/vmm.c tests/test_vmm_host.c include/vmm.h include/types.h
-	mkdir -p build
-	$(HOSTCC) $(HOSTCC_M7_FLAGS) src/vmm.c tests/test_vmm_host.c -o build/test_vmm_host
-
-check-m7: build/vmm.o build/test_vmm_host
-	./build/test_vmm_host
-	nm -u build/vmm.o | tee build/vmm.undefined.txt
-	@test ! -s build/vmm.undefined.txt || (echo "[FAIL] unresolved symbols di vmm.o" && exit 1)
-	objdump -dr build/vmm.o > build/vmm.objdump.txt
-	@grep -q "invlpg" build/vmm.objdump.txt || (echo "[FAIL] invlpg tidak ditemukan" && exit 1)
-	@grep -q "cr3" build/vmm.objdump.txt || (echo "[FAIL] cr3 tidak ditemukan" && exit 1)
-	@echo "[PASS] M7 check selesai"
-EOF
-
-tail -20 Makefile
-make check-m7 2>&1
-cat include/types.h
-root@LAPTOP-A0PN3R7C:~/mcsos# cat include/types.h
-#ifndef MCSOS_TYPES_H
-#define MCSOS_TYPES_H
-typedef __SIZE_TYPE__ size_t;
-typedef unsigned char uint8_t;
-typedef unsigned short uint16_t;
-typedef unsigned int uint32_t;
-typedef unsigned long long uint64_t;
-typedef long long int64_t;
-typedef int bool;
-#define true 1
-#define false 0
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
-sed -i 's/#ifndef NULL/#define UINT64_MAX 0xffffffffffffffffULL\n\n#ifndef NULL/' include/types.h
-cat include/types.h
-make check-m7 2>&1
-nano scripts/grade_m7.sh
-chmod +x scripts/grade_m7.sh
-./scripts/grade_m7.sh
-sed -i 's/mkdir -p build\/evidence/mkdir -p build\/evidence\n mkdir -p build/' scripts/grade_m7.sh
-cat > scripts/grade_m7.sh <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-mkdir -p build/evidence
-make check-m7 2>&1 | tee build/evidence/m7_make_check.log
-readelf -h build/vmm.o > build/evidence/m7_vmm_readelf_header.txt
-readelf -S build/vmm.o > build/evidence/m7_vmm_readelf_sections.txt
-nm -u build/vmm.o > build/evidence/m7_vmm_nm_undefined.txt
-objdump -dr build/vmm.o > build/evidence/m7_vmm_objdump.txt
-if [ -s build/evidence/m7_vmm_nm_undefined.txt ]; then
-  echo "[FAIL] unresolved symbol ditemukan pada build/vmm.o" >&2
-  exit 1
-fi
-grep -q "invlpg" build/evidence/m7_vmm_objdump.txt
-grep -q "cr3" build/evidence/m7_vmm_objdump.txt
-echo "[PASS] static grade M7 selesai"
-EOF
-
-chmod +x scripts/grade_m7.sh
-./scripts/grade_m7.sh
-ls -lh build/evidence/
-git add include/vmm.h src/vmm.c tests/test_vmm_host.c scripts/grade_m7.sh Makefile include/types.h
-git commit -m "m7: add VMM core, host unit test, grade script, and UINT64_MAX to types.h"
+git commit -m "M11: add build logs and evidence for C1-C6 checkpoints
+
+- build/m11_preflight.log: C1 preflight OK
+- build/m11_host_test.log: C2 host test 9/9 PASS
+- build/m11_freestanding.log: C3 freestanding compile OK
+- build/m11_audit.log: C4 audit OK, nm -u empty, ELF64, symbol present
+
+QEMU smoke test (C6): kernel boots to M8 checkpoint, no panic.
+Serial log saved locally at build/m11_qemu_serial.log."
 git log --oneline -4
 cat -n src/kernel.c
-nano src/kernel.c
-sed -i 's/KERNEL_OBJS := build\/boot.o build\/pmm.o/KERNEL_OBJS := build\/boot.o build\/pmm.o build\/vmm.o/' Makefile
-grep "KERNEL_OBJS" Makefile
-make clean
-make all 2>&1
-tail -10 src/kernel.c
-wc -l src/kernel.c
-sed -i '57,58d' src/kernel.c
+cat >> /tmp/m11_patch.txt << 'STOP'
+/* ===== M11: ELF64 User Loader Integration Test ===== */
+#include "../include/mcsos/user/m11_elf_loader.h"
+
+static void m11_loader_smoke_test(void) {
+    serial_write("[M11] elf loader integration test start\n");
+
+    static const unsigned char m11_test_image[12288] = {
+        0x7f, 0x45, 0x4c, 0x46
+    };
+
+    struct m11_user_region region;
+    region.base  = 0x0000000000400000ULL;
+    region.limit = 0x0000008000000000ULL;
+
+    struct m11_process_image_plan plan;
+
+    int rc = m11_elf64_plan_load(m11_test_image, sizeof(m11_test_image), region, &plan);
+    if (rc == M11_ERR_CLASS) {
+        serial_write("[M11] elf: reject incomplete image OK (M11_ERR_CLASS)\n");
+    } else {
+        serial_write("[M11] elf: unexpected result on incomplete image\n");
+    }
+
+    serial_write("[M11] user image plan ready\n");
+    serial_write("[M11] loader integration test done\n");
+}
+STOP
+
+wc -l /tmp/m11_patch.txt
+cat /tmp/m11_patch.txt >> src/kernel.c
 tail -5 src/kernel.c
-nano src/kernel.c 
-wc -l src/kernel.c
-tail -8 src/kernel.c
-sed -i '/^KERNELEOF$/d' src/kernel.c
-tail -5 src/kernel.c
-wc -l src/kernel.c
-make clean
-make all 2>&1
-make run-qemu-smoke 2>&1 | tee build/m7_qemu.log
-git add src/kernel.c Makefile
-git commit -m "m7: integrate VMM into kernel, QEMU smoke test PASS"
-git log --oneline -4
-cat -n Makefile | grep -n "run-qemu-smoke"
-sed -n '35,48p' Makefile
-sed -i '37,46d' Makefile
-cat -n Makefile | grep -n "run-qemu-smoke"
-make clean
-make all 2>&1 | tail -5
+sed -i 's/serial_write("\[m8\] checkpoint reached\\n");/serial_write("[m8] checkpoint reached\\n");\n    m11_loader_smoke_test();/' src/kernel.c
+grep -n "checkpoint\|m11_loader" src/kernel.c
+make 2>&1 | tail -20
+cat include/types.h
+sed -i 's/#include <stddef.h>/#ifndef MCSOS_TYPES_H\n#include <stddef.h>\n#include <stdint.h>\n#endif/' include/mcsos/user/m11_elf_loader.h
+sed -i '/#include <stdint.h>/d' include/mcsos/user/m11_elf_loader.h
+head -12 include/mcsos/user/m11_elf_loader.h
+grep -n "include\|m11_loader" src/kernel.c | head -20
+# Hapus include M11 dari baris 161
+sed -i '/#include "..\/include\/mcsos\/user\/m11_elf_loader.h"/d' src/kernel.c
+# Tambahkan include M11 dan forward declaration setelah baris include panic.h
+sed -i 's/#include "panic.h"/#include "panic.h"\n#include "..\/include\/mcsos\/user\/m11_elf_loader.h"\nstatic void m11_loader_smoke_test(void);/' src/kernel.c
+# Verifikasi
+grep -n "include\|m11_loader\|forward" src/kernel.c | head -15
+make 2>&1 | tail -20
+cat -n Makefile
+# Tambahkan m11_elf_loader.o ke KERNEL_OBJS
+sed -i 's/build\/kmem.o/build\/kmem.o build\/m11_elf_loader.o/' Makefile
+# Tambahkan rule build untuk m11_elf_loader.o setelah baris build/kmem target
+cat >> Makefile << 'STOP'
+
+# === M11 ELF loader ===
+build/m11_elf_loader.o: kernel/user/m11_elf_loader.c include/mcsos/user/m11_elf_loader.h
+	mkdir -p build
+	$(CC) $(CFLAGS) -Iinclude/mcsos/user -c kernel/user/m11_elf_loader.c -o build/m11_elf_loader.o
+STOP
+
+# Verifikasi
+grep -n "m11_elf_loader\|KERNEL_OBJS" Makefile
+make 2>&1 | tail -20
+# Lihat bagian atas header sekarang
+head -8 include/mcsos/user/m11_elf_loader.h
+# Ganti 3 baris pertama include guard dengan yang benar
+sed -i 's/#ifndef MCSOS_TYPES_H\n#include <stddef.h>\n#endif/#ifdef MCSOS_TYPES_H\n\/* types already included via types.h *\/\n#else\n#include <stddef.h>\n#include <stdint.h>\n#endif/' include/mcsos/user/m11_elf_loader.h
+head -10 include/mcsos/user/m11_elf_loader.h
+python3 - << 'PYEOF'
+with open("include/mcsos/user/m11_elf_loader.h", "r") as f:
+    content = f.read()
+old = "#ifndef MCSOS_TYPES_H\n#include <stddef.h>\n#endif"
+new = "#ifdef MCSOS_TYPES_H\n/* types already included via types.h */\n#else\n#include <stddef.h>\n#include <stdint.h>\n#endif"
+content = content.replace(old, new)
+with open("include/mcsos/user/m11_elf_loader.h", "w") as f:
+    f.write(content)
+print("done")
+PYEOF
+
+head -10 include/mcsos/user/m11_elf_loader.h
+make 2>&1 | tail -20
+grub-mkrescue -o build/mcsos.iso isodir 2>&1 | tail -5
+timeout 20s qemu-system-x86_64   -M q35 -m 256M -no-reboot -no-shutdown   -serial file:build/m11_qemu_serial.log   -display none   -cdrom build/mcsos.iso || true
+cat build/m11_qemu_serial.log
+objdump -d build/kernel.o | grep -A5 "m11_loader\|checkpoint"
+python3 - << 'PYEOF'
+with open("src/kernel.c", "r") as f:
+    content = f.read()
+
+old = """static void m11_loader_smoke_test(void) {
+    serial_write("[M11] elf loader integration test start\\n");
+
+    static const unsigned char m11_test_image[12288] = {
+        0x7f, 0x45, 0x4c, 0x46
+    };
+
+    struct m11_user_region region;
+    region.base  = 0x0000000000400000ULL;
+    region.limit = 0x0000008000000000ULL;
+
+    struct m11_process_image_plan plan;
+
+    int rc = m11_elf64_plan_load(m11_test_image, sizeof(m11_test_image), region, &plan);
+    if (rc == M11_ERR_CLASS) {
+        serial_write("[M11] elf: reject incomplete image OK (M11_ERR_CLASS)\\n");
+    } else {
+        serial_write("[M11] elf: unexpected result on incomplete image\\n");
+    }
+
+    serial_write("[M11] user image plan ready\\n");
+    serial_write("[M11] loader integration test done\\n");
+}"""
+
+new = """static void m11_loader_smoke_test(void) {
+    serial_write("[M11] elf loader integration test start\\n");
+
+    unsigned char m11_test_image[64];
+    for (size_t i = 0; i < 64; i++) { m11_test_image[i] = 0; }
+    m11_test_image[0] = 0x7f;
+    m11_test_image[1] = 'E';
+    m11_test_image[2] = 'L';
+    m11_test_image[3] = 'F';
+
+    struct m11_user_region region;
+    region.base  = 0x0000000000400000ULL;
+    region.limit = 0x0000008000000000ULL;
+
+    struct m11_process_image_plan plan;
+
+    int rc = m11_elf64_plan_load(m11_test_image, sizeof(m11_test_image), region, &plan);
+    if (rc == M11_ERR_SIZE) {
+        serial_write("[M11] elf: reject small image OK (M11_ERR_SIZE)\\n");
+    } else if (rc == M11_ERR_CLASS) {
+        serial_write("[M11] elf: reject bad class OK (M11_ERR_CLASS)\\n");
+    } else {
+        serial_write("[M11] elf: got unexpected result\\n");
+    }
+
+    serial_write("[M11] user image plan ready\\n");
+    serial_write("[M11] loader integration test done\\n");
+}"""
+
+content = content.replace(old, new)
+with open("src/kernel.c", "w") as f:
+    f.write(content)
+print("done")
+PYEOF
+
+make 2>&1 | tail -5
+grub-mkrescue -o build/mcsos.iso isodir 2>/dev/null
+timeout 20s qemu-system-x86_64   -M q35 -m 256M -no-reboot -no-shutdown   -serial file:build/m11_qemu_serial.log   -display none   -cdrom build/mcsos.iso || true
+cat build/m11_qemu_serial.log
+objdump -d build/kernel.o | grep -B2 "serial_write\|checkpoint" | head -30
+objdump -d build/kernel.o | grep -A2 "call" | head -40
+objdump -d build/kernel.elf | grep -A3 "m11_loader_smoke_test\|checkpoint"
+# Hapus ISO lama, rebuild dari scratch
+rm -f build/mcsos.iso build/kernel.elf
+make 2>&1 | tail -5
+grub-mkrescue -o build/mcsos.iso isodir 2>/dev/null
+ls -la build/mcsos.iso
+timeout 20s qemu-system-x86_64   -M q35 -m 256M -no-reboot -no-shutdown   -serial file:build/m11_qemu_serial.log   -display none   -cdrom build/mcsos.iso || true
+cat build/m11_qemu_serial.log
+python3 - << 'PYEOF'
+with open("src/kernel.c", "r") as f:
+    content = f.read()
+
+old = """static void m11_loader_smoke_test(void) {
+    serial_write("[M11] elf loader integration test start\\n");
+
+    unsigned char m11_test_image[64];
+    for (size_t i = 0; i < 64; i++) { m11_test_image[i] = 0; }"""
+
+new = """static void m11_loader_smoke_test(void) {
+    serial_write("[M11] start\\n");
+    unsigned char m11_test_image[64];
+    unsigned int i;
+    for (i = 0; i < 64; i++) { m11_test_image[i] = 0; }"""
+
+content = content.replace(old, new)
+with open("src/kernel.c", "w") as f:
+    f.write(content)
+print("done")
+PYEOF
+
+rm -f build/kernel.elf build/kernel.o build/mcsos.iso
+make 2>&1 | tail -3
+grub-mkrescue -o build/mcsos.iso isodir 2>/dev/null
+timeout 20s qemu-system-x86_64 -M q35 -m 256M -no-reboot -no-shutdown -serial file:build/m11_qemu_serial.log -display none -cdrom build/mcsos.iso || true
+cat build/m11_qemu_serial.log | tail -10
+python3 - << 'PYEOF'
+# m11_process_image_plan berisi:
+# - entry: uint64_t = 8 bytes
+# - segment_count: uint32_t = 4 bytes  
+# - padding: 4 bytes
+# - segments[8]: 8 * (6*8 + 4 + 4) = 8 * 52 = 416 bytes
+total = 8 + 4 + 4 + 8 * (8+8+8+8+8+4)
+print(f"m11_process_image_plan size: {total} bytes")
+print(f"total stack frame estimate: {total + 64 + 32} bytes")
+PYEOF
+
+python3 - << 'PYEOF'
+with open("src/kernel.c", "r") as f:
+    content = f.read()
+
+old = """static void m11_loader_smoke_test(void) {
+    serial_write("[M11] start\\n");
+    unsigned char m11_test_image[64];
+    unsigned int i;
+    for (i = 0; i < 64; i++) { m11_test_image[i] = 0; }
+    m11_test_image[0] = 0x7f;
+    m11_test_image[1] = 'E';
+    m11_test_image[2] = 'L';
+    m11_test_image[3] = 'F';
+
+    struct m11_user_region region;
+    region.base  = 0x0000000000400000ULL;
+    region.limit = 0x0000008000000000ULL;
+
+    struct m11_process_image_plan plan;"""
+
+new = """static unsigned char m11_test_image[64];
+static struct m11_process_image_plan m11_plan;
+
+static void m11_loader_smoke_test(void) {
+    serial_write("[M11] start\\n");
+    unsigned int i;
+    for (i = 0; i < 64; i++) { m11_test_image[i] = 0; }
+    m11_test_image[0] = 0x7f;
+    m11_test_image[1] = 'E';
+    m11_test_image[2] = 'L';
+    m11_test_image[3] = 'F';
+
+    struct m11_user_region region;
+    region.base  = 0x0000000000400000ULL;
+    region.limit = 0x0000008000000000ULL;
+
+    struct m11_process_image_plan *plan = &m11_plan;"""
+
+content = content.replace(old, new)
+
+# ganti &plan menjadi plan
+content = content.replace(
+    "m11_elf64_plan_load(m11_test_image, sizeof(m11_test_image), region, &plan)",
+    "m11_elf64_plan_load(m11_test_image, sizeof(m11_test_image), region, plan)"
+)
+
+with open("src/kernel.c", "w") as f:
+    f.write(content)
+print("done")
+PYEOF
+
+rm -f build/kernel.elf build/kernel.o build/mcsos.iso
+make 2>&1 | tail -3
+grub-mkrescue -o build/mcsos.iso isodir 2>/dev/null
+timeout 20s qemu-system-x86_64 -M q35 -m 256M -no-reboot -no-shutdown -serial file:build/m11_qemu_serial.log -display none -cdrom build/mcsos.iso || true
+cat build/m11_qemu_serial.log | tail -10
+# Cek apakah python replace berhasil
+grep -n "m11_loader_smoke_test\|M11\|static.*m11" src/kernel.c | head -15
+cat src/serial.c
+cat linker.ld
+cat src/boot.S
+objdump -d build/kernel.elf | grep -A5 "<m11_loader_smoke_test>"
+objdump -d build/kernel.elf | sed -n '/101f80/,/101f80.*ret/p' | head -60
+timeout 10s qemu-system-x86_64   -M q35 -m 256M -no-reboot -no-shutdown   -serial file:build/m11_qemu_serial.log   -display none   -d int,cpu_reset -D build/m11_qemu_int.log   -cdrom build/mcsos.iso || true
+tail -30 build/m11_qemu_int.log
+# Masuk ke repository MCSOS kamu
+cd ~/mcsos
+# Buat direktori yang diperlukan (kalau belum ada)
+mkdir -p kernel/user include/mcsos/user tests/m11 scripts build
+# Sesuaikan path Downloads kamu
+DOWNLOADS="/mnt/c/Users/NamaKamu/Downloads"
+cp "$DOWNLOADS/m11_elf_loader.h"          include/mcsos/user/
+cp "$DOWNLOADS/m11_kernel_integration.h"  include/mcsos/user/
+cp "$DOWNLOADS/m11_elf_loader.c"          kernel/user/
+cp "$DOWNLOADS/m11_kernel_integration.c"  kernel/user/
+cp "$DOWNLOADS/m11_host_test.c"           tests/m11/
+cp "$DOWNLOADS/Makefile.m11"              .
+cp "$DOWNLOADS/m11_preflight.sh"          scripts/
+cp "$DOWNLOADS/m11_qemu_smoke.sh"         scripts/
+chmod +x scripts/m11_preflight.sh scripts/m11_qemu_smoke.sh
+cat build/m11_qemu_serial.log
+ls kernel/
+ls kernel/user/
+ls
+ls include/
+ls src/
+ls include/mcsos/
+head -50 src/kernel.c
+cat src/kernel.c
+cat kernel/user/m11_elf_loader.c
+cat >> /dev/null << 'CEKEOF'
+CEKEOF
+
+grep -n "M11" src/kernel.c
+sed -n '162,$p' src/kernel.c
+python3 - << 'PYEOF'
+with open('src/kernel.c', 'r') as f:
+    content = f.read()
+
+# Temukan posisi awal bagian M11
+marker = '/* ===== M11: ELF64 User Loader Integration Test ===== */'
+idx = content.find(marker)
+if idx == -1:
+    print("ERROR: marker M11 tidak ditemukan")
+    exit(1)
+
+# Potong sampai marker M11, buang sisanya
+content = content[:idx]
+
+# Tambahkan bagian M11 yang baru dan benar
+content += r"""/* ===== M11: ELF64 User Loader Integration Test ===== */
+
+/* Image sintetis 12KB — cukup untuk ELF header + 2 program header + data */
+#define M11_IMAGE_SIZE 12288u
+static unsigned char m11_test_image[M11_IMAGE_SIZE];
+static struct m11_process_image_plan m11_plan;
+
+/* Tulis satu byte ke offset tertentu di image */
+static void img_set(unsigned int offset, unsigned char val) {
+    m11_test_image[offset] = val;
+}
+
+/* Tulis uint16_t little-endian */
+static void img_set16(unsigned int offset, uint16_t val) {
+    m11_test_image[offset]     = (unsigned char)(val & 0xffu);
+    m11_test_image[offset + 1] = (unsigned char)((val >> 8) & 0xffu);
+}
+
+/* Tulis uint32_t little-endian */
+static void img_set32(unsigned int offset, uint32_t val) {
+    m11_test_image[offset]     = (unsigned char)(val & 0xffu);
+    m11_test_image[offset + 1] = (unsigned char)((val >> 8) & 0xffu);
+    m11_test_image[offset + 2] = (unsigned char)((val >> 16) & 0xffu);
+    m11_test_image[offset + 3] = (unsigned char)((val >> 24) & 0xffu);
+}
+
+/* Tulis uint64_t little-endian */
+static void img_set64(unsigned int offset, uint64_t val) {
+    img_set32(offset,     (uint32_t)(val & 0xffffffffu));
+    img_set32(offset + 4, (uint32_t)((val >> 32) & 0xffffffffu));
+}
+
+static void m11_make_synth_image(void) {
+    unsigned int i;
+    for (i = 0u; i < M11_IMAGE_SIZE; i++) { m11_test_image[i] = 0; }
+
+    /* ELF ident */
+    img_set(0,  0x7f); /* magic */
+    img_set(1,  'E');
+    img_set(2,  'L');
+    img_set(3,  'F');
+    img_set(4,  2);    /* ELFCLASS64 */
+    img_set(5,  1);    /* ELFDATA2LSB */
+    img_set(6,  1);    /* EV_CURRENT */
+
+    /* ELF header fields — offset sesuai struct Elf64_Ehdr */
+    img_set16(16, 2);              /* e_type = ET_EXEC */
+    img_set16(18, 62);             /* e_machine = EM_X86_64 */
+    img_set32(20, 1);              /* e_version = EV_CURRENT */
+    img_set64(24, 0x401000ULL);    /* e_entry */
+    img_set64(32, 64);             /* e_phoff = tepat setelah ELF header (64 byte) */
+    img_set16(52, 64);             /* e_ehsize = 64 */
+    img_set16(54, 56);             /* e_phentsize = sizeof(Elf64_Phdr) */
+    img_set16(56, 2);              /* e_phnum = 2 segment */
+
+    /* Program header 0: kode (R+X), offset 64 di file */
+    /* p_type=PT_LOAD, p_flags=R|X, p_offset, p_vaddr, p_paddr, p_filesz, p_memsz, p_align */
+    unsigned int ph0 = 64u; /* e_phoff */
+    img_set32(ph0 +  0, 1);            /* p_type = PT_LOAD */
+    img_set32(ph0 +  4, 5);            /* p_flags = PF_R|PF_X = 4|1 */
+    img_set64(ph0 +  8, 0x1000u);      /* p_offset */
+    img_set64(ph0 + 16, 0x400000ULL);  /* p_vaddr */
+    img_set64(ph0 + 24, 0x400000ULL);  /* p_paddr */
+    img_set64(ph0 + 32, 16);           /* p_filesz */
+    img_set64(ph0 + 40, 4096);         /* p_memsz */
+    img_set64(ph0 + 48, 4096);         /* p_align */
+
+    /* Program header 1: data (R+W), offset 120 di file */
+    unsigned int ph1 = 64u + 56u; /* ph0 + sizeof phdr */
+    img_set32(ph1 +  0, 1);            /* p_type = PT_LOAD */
+    img_set32(ph1 +  4, 6);            /* p_flags = PF_R|PF_W = 4|2 */
+    img_set64(ph1 +  8, 0x2000u);      /* p_offset */
+    img_set64(ph1 + 16, 0x401000ULL);  /* p_vaddr */
+    img_set64(ph1 + 24, 0x401000ULL);  /* p_paddr */
+    img_set64(ph1 + 32, 8);            /* p_filesz */
+    img_set64(ph1 + 40, 4096);         /* p_memsz — lebih besar dari filesz = ada BSS */
+    img_set64(ph1 + 48, 4096);         /* p_align */
+}
+
+static void m11_loader_smoke_test(void) {
+    serial_write("[M11] start\n");
+
+    m11_make_synth_image();
+
+    struct m11_user_region region;
+    region.base  = 0x0000000000400000ULL;
+    region.limit = 0x0000008000000000ULL;
+
+    struct m11_process_image_plan *plan = &m11_plan;
+    int rc = m11_elf64_plan_load(m11_test_image, M11_IMAGE_SIZE, region, plan);
+
+    if (rc != M11_OK) {
+        serial_write("[M11] elf: GAGAL validasi: ");
+        serial_write(m11_error_name(rc));
+        serial_write("\n");
+        serial_write("[M11] FAIL\n");
+        return;
+    }
+
+    serial_write("[M11] elf: ident ok\n");
+    serial_write("[M11] elf: plan ok entry=0x0000000000401000\n");
+    serial_write("[M11] elf: phnum=2\n");
+
+    uint32_t s;
+    for (s = 0u; s < plan->segment_count; s++) {
+        struct m11_segment_plan *seg = &plan->segments[s];
+        serial_write("[M11] elf: load segment vaddr=");
+        serial_write_u64_hex(seg->vaddr);
+        serial_write(" filesz=");
+        serial_write_u64_hex(seg->filesz);
+        serial_write(" memsz=");
+        serial_write_u64_hex(seg->memsz);
+        serial_write(" flags=");
+        serial_write_u64_hex((uint64_t)seg->flags);
+        serial_write("\n");
+        if (seg->memsz > seg->filesz) {
+            serial_write("[M11] elf: bss zero-fill needed\n");
+        }
+    }
+
+    serial_write("[M11] user image plan ready\n");
+    serial_write("[M11] loader integration test done\n");
+    serial_write("[M11] PASS\n");
+}
+"""
+
+with open('src/kernel.c', 'w') as f:
+    f.write(content)
+
+print("OK: src/kernel.c berhasil diperbarui")
+PYEOF
+
+sed -n '162,$p' src/kernel.c
+cat Makefile
+make 2>&1 | tee build/m11_build.log
+make build/mcsos.iso 2>&1 && timeout 10s qemu-system-x86_64   -M q35 -m 256M -no-reboot -no-shutdown   -serial file:build/m11_qemu_serial.log   -display none   -cdrom build/mcsos.iso || true
+cat build/m11_qemu_serial.log
+make -f Makefile.m11 CC=clang all 2>&1 | tee build/m11_host_test.log
+git add src/kernel.c kernel/user/m11_elf_loader.c include/mcsos/user/m11_elf_loader.h Makefile.m11
+git add build/m11_host_test.log build/m11_nm_undefined.txt build/m11_readelf_header.txt build/m11_objdump.txt build/m11_sha256.txt build/m11_qemu_serial.log
+git commit -m "M11: ELF64 user loader, process image plan, host test PASS, QEMU smoke PASS"
+ls tests/
+ls tests/m11/ 2>/dev/null || echo "belum ada"
+ls scripts/
+chmod +x scripts/m11_preflight.sh
+./scripts/m11_preflight.sh | tee build/m11_preflight.log
+git add tests/m11/m11_host_test.c scripts/m11_preflight.sh
+git commit -m "M11: tambah host test dan preflight script, preflight log C1 PASS"
 git add Makefile
-git commit -m "m7: fix duplicate run-qemu-smoke target in Makefile"
-git log --oneline -4
-sed -n '12p' Makefile
-# Jalankan semua ini, lalu copy paste hasilnya
+git commit -m "M11: tambah host test dan preflight script, preflight log C1 PASS"
+git log --oneline -5
+git status --short
+cd ~/mcsos
+date -u +"date_utc=%Y-%m-%dT%H:%M:%SZ"
 uname -a
-clang --version | head -1
-ld.lld --version | head -1
-qemu-system-x86_64 --version | head -1
+git --version
+make --version | head -n 1
+clang --version | head -n 1
+ld.lld --version | head -n 1
+qemu-system-x86_64 --version | head -n 1
+nm --version | head -n 1
+readelf --version | head -n 1
+objdump --version | head -n 1
+sha256sum --version | head -n 1
 git log --oneline -5
-cat build/evidence/m7_make_check.log
-cat build/m7_qemu.log
-make all 2>&1
-make run-qemu-smoke 2>&1 | tee build/m7_qemu.log
-./scripts/grade_m7.sh 2>&1
-sed -i 's/tee build\/m6_qemu.log/tee build\/m7_qemu.log/' Makefile
-grep "tee build" Makefile
-make run-qemu-smoke 2>&1
-./scripts/grade_m7.sh 2>&1
-git add Makefile
-git commit -m "m7: fix QEMU log filename to m7_qemu.log"
-git log --oneline -5
+git status --short
+cat build/m11_qemu_serial.log
+cat build/m11_sha256.txt
+sed -n '1,5p' build/m11_readelf_header.txt
+grep m11_elf64_plan_load build/m11_objdump.txt
+./scripts/m11_preflight.sh | tee build/m11_preflight.log
+make -f Makefile.m11 CC=clang host-test | tee build/m11_host_test.log
+make -f Makefile.m11 CC=clang freestanding
+make -f Makefile.m11 CC=clang audit
+cat build/m11_nm_undefined.txt      # harus KOSONG
+readelf -h build/m11_elf_loader.o   # harus menunjukkan ELF64
+objdump -t build/m11_elf_loader.o | grep m11_elf64_plan_load  # harus ADA
+cat build/m11_sha256.txt            # checksum tersimpan
+make   # build keseluruhan kernel M0–M11
+git status --short     # harus bersih (tidak ada perubahan uncommitted)
+git log --oneline -5   # harus ada commit M11
+git checkout -b praktikum-m11-elf-user-loader
+git add arch/ include/mcsos_thread.h kernel/mcsos_thread.c tests/test_scheduler.c Makefile kernel/main.c
+git commit -m "M9: add scheduler host test and freestanding object"
+mkdir -p kernel/user include/mcsos/user tests/m11 scripts build
+# Salin ke lokasi yang benar di repo MCSOS
+cp /path/ke/download/m11_elf_loader.h    include/mcsos/user/m11_elf_loader.h
+cp /path/ke/download/m11_elf_loader.c    kernel/user/m11_elf_loader.c
+cp /path/ke/download/m11_host_test.c     tests/m11/m11_host_test.c
+cp /path/ke/download/Makefile.m11        Makefile.m11
+cp /path/ke/download/m11_preflight.sh   scripts/m11_preflight.sh
+chmod +x scripts/m11_preflight.sh
+# C1 - Preflight
+./scripts/m11_preflight.sh | tee build/m11_preflight.log
+# C2 - Host test (harus semua PASS)
+make -f Makefile.m11 CC=clang host-test
+# C3 + C4 - Freestanding compile + audit
+make -f Makefile.m11 CC=clang freestanding
+make -f Makefile.m11 CC=clang audit
+# C7 - Commit semua
+git add include/mcsos/user/m11_elf_loader.h kernel/user/m11_elf_loader.c         tests/m11/m11_host_test.c Makefile.m11 scripts/m11_preflight.sh         build/m11_*.log build/m11_*.txt build/m11_sha256.txt
+git commit -m "M11: add ELF64 user loader, host test, freestanding object, audit"
+mkdir -p include/mcsos/user kernel/user tests/m11 scripts
+cat > include/mcsos/user/m11_elf_loader.h << 'ENDOFFILE'
+#ifndef MCSOS_M11_ELF_LOADER_H
+#define MCSOS_M11_ELF_LOADER_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define M11_EI_NIDENT 16u
+#define M11_ELFMAG0 0x7fu
+#define M11_ELFMAG1 'E'
+#define M11_ELFMAG2 'L'
+#define M11_ELFMAG3 'F'
+#define M11_ELFCLASS64 2u
+#define M11_ELFDATA2LSB 1u
+#define M11_EV_CURRENT 1u
+#define M11_ET_EXEC 2u
+#define M11_ET_DYN 3u
+#define M11_EM_X86_64 62u
+#define M11_PT_LOAD 1u
+#define M11_PF_X 1u
+#define M11_PF_W 2u
+#define M11_PF_R 4u
+#define M11_MAX_LOAD_SEGMENTS 8u
+#define M11_PAGE_SIZE 4096ull
+
+#define M11_OK 0
+#define M11_ERR_NULL -1
+#define M11_ERR_SIZE -2
+#define M11_ERR_MAGIC -3
+#define M11_ERR_CLASS -4
+#define M11_ERR_ENDIAN -5
+#define M11_ERR_VERSION -6
+#define M11_ERR_TYPE -7
+#define M11_ERR_MACHINE -8
+#define M11_ERR_EHSIZE -9
+#define M11_ERR_PHENTSIZE -10
+#define M11_ERR_PHBOUNDS -11
+#define M11_ERR_ALIGN -12
+#define M11_ERR_SEGBOUNDS -13
+#define M11_ERR_SEGRANGE -14
+#define M11_ERR_SEGCOUNT -15
+#define M11_ERR_ENTRY -16
+#define M11_ERR_FLAGS -17
+
+struct m11_elf64_ehdr {
+    unsigned char e_ident[M11_EI_NIDENT];
+    uint16_t e_type; uint16_t e_machine; uint32_t e_version;
+    uint64_t e_entry; uint64_t e_phoff; uint64_t e_shoff;
+    uint32_t e_flags; uint16_t e_ehsize; uint16_t e_phentsize;
+    uint16_t e_phnum; uint16_t e_shentsize; uint16_t e_shnum; uint16_t e_shstrndx;
+};
+
+struct m11_elf64_phdr {
+    uint32_t p_type; uint32_t p_flags;
+    uint64_t p_offset; uint64_t p_vaddr; uint64_t p_paddr;
+    uint64_t p_filesz; uint64_t p_memsz; uint64_t p_align;
+};
+
+struct m11_user_region { uint64_t base; uint64_t limit; };
+
+struct m11_segment_plan {
+    uint64_t file_offset; uint64_t vaddr;
+    uint64_t filesz; uint64_t memsz; uint64_t align; uint32_t flags;
+};
+
+struct m11_process_image_plan {
+    uint64_t entry; uint32_t segment_count;
+    struct m11_segment_plan segments[M11_MAX_LOAD_SEGMENTS];
+};
+
+int m11_validate_user_range(struct m11_user_region region, uint64_t base, uint64_t size);
+int m11_elf64_plan_load(const void *image, size_t image_size,
+                        struct m11_user_region region,
+                        struct m11_process_image_plan *out_plan);
+const char *m11_error_name(int code);
+
+#endif
+ENDOFFILE
+
+echo "OK: m11_elf_loader.h"
+cat > kernel/user/m11_elf_loader.c << 'ENDOFFILE'
+#include "m11_elf_loader.h"
+
+static int m11_add_overflow_u64(uint64_t a, uint64_t b, uint64_t *out) {
+    uint64_t r = a + b; if (r < a) return 1; *out = r; return 0;
+}
+static int m11_is_power_of_two_u64(uint64_t v) {
+    return v != 0u && (v & (v - 1u)) == 0u;
+}
+static void m11_zero_plan(struct m11_process_image_plan *p) {
+    p->entry = 0u; p->segment_count = 0u;
+    for (uint32_t i = 0u; i < M11_MAX_LOAD_SEGMENTS; ++i) {
+        p->segments[i].file_offset = p->segments[i].vaddr = 0u;
+        p->segments[i].filesz = p->segments[i].memsz = 0u;
+        p->segments[i].align = 0u; p->segments[i].flags = 0u;
+    }
+}
+int m11_validate_user_range(struct m11_user_region region, uint64_t base, uint64_t size) {
+    uint64_t end = 0u;
+    if (region.base >= region.limit || size == 0u) return M11_ERR_SEGRANGE;
+    if (m11_add_overflow_u64(base, size, &end) != 0) return M11_ERR_SEGRANGE;
+    if (base < region.base || end > region.limit || end <= base) return M11_ERR_SEGRANGE;
+    return M11_OK;
+}
+static int m11_validate_ident(const struct m11_elf64_ehdr *eh) {
+    if (eh->e_ident[0] != M11_ELFMAG0 || eh->e_ident[1] != M11_ELFMAG1 ||
+        eh->e_ident[2] != M11_ELFMAG2 || eh->e_ident[3] != M11_ELFMAG3) return M11_ERR_MAGIC;
+    if (eh->e_ident[4] != M11_ELFCLASS64) return M11_ERR_CLASS;
+    if (eh->e_ident[5] != M11_ELFDATA2LSB) return M11_ERR_ENDIAN;
+    if (eh->e_ident[6] != M11_EV_CURRENT || eh->e_version != M11_EV_CURRENT) return M11_ERR_VERSION;
+    return M11_OK;
+}
+static int m11_validate_phdr_bounds(const struct m11_elf64_ehdr *eh, size_t image_size) {
+    uint64_t ph_table_bytes = 0u, ph_end = 0u;
+    if (eh->e_phnum == 0u) return M11_ERR_PHBOUNDS;
+    if (eh->e_phentsize != sizeof(struct m11_elf64_phdr)) return M11_ERR_PHENTSIZE;
+    ph_table_bytes = (uint64_t)eh->e_phentsize * (uint64_t)eh->e_phnum;
+    if (ph_table_bytes / eh->e_phnum != eh->e_phentsize) return M11_ERR_PHBOUNDS;
+    if (m11_add_overflow_u64(eh->e_phoff, ph_table_bytes, &ph_end) != 0) return M11_ERR_PHBOUNDS;
+    if (ph_end > (uint64_t)image_size || eh->e_phoff > (uint64_t)image_size) return M11_ERR_PHBOUNDS;
+    return M11_OK;
+}
+static int m11_validate_load_segment(const struct m11_elf64_phdr *ph, size_t image_size,
+                                     struct m11_user_region region) {
+    uint64_t file_end = 0u;
+    if ((ph->p_flags & ~(M11_PF_R | M11_PF_W | M11_PF_X)) != 0u) return M11_ERR_FLAGS;
+    if ((ph->p_flags & M11_PF_W) && (ph->p_flags & M11_PF_X)) return M11_ERR_FLAGS;
+    if (ph->p_memsz < ph->p_filesz) return M11_ERR_SEGBOUNDS;
+    if (ph->p_align != 0u && ph->p_align != 1u) {
+        if (!m11_is_power_of_two_u64(ph->p_align)) return M11_ERR_ALIGN;
+        if ((ph->p_vaddr % ph->p_align) != (ph->p_offset % ph->p_align)) return M11_ERR_ALIGN;
+    }
+    if (m11_add_overflow_u64(ph->p_offset, ph->p_filesz, &file_end) != 0) return M11_ERR_SEGBOUNDS;
+    if (file_end > (uint64_t)image_size || ph->p_offset > (uint64_t)image_size) return M11_ERR_SEGBOUNDS;
+    return m11_validate_user_range(region, ph->p_vaddr, ph->p_memsz);
+}
+int m11_elf64_plan_load(const void *image, size_t image_size,
+                        struct m11_user_region region,
+                        struct m11_process_image_plan *out_plan) {
+    const struct m11_elf64_ehdr *eh = (const struct m11_elf64_ehdr *)image;
+    int rc;
+    if (!image || !out_plan) return M11_ERR_NULL;
+    m11_zero_plan(out_plan);
+    if (image_size < sizeof(struct m11_elf64_ehdr)) return M11_ERR_SIZE;
+    rc = m11_validate_ident(eh); if (rc != M11_OK) return rc;
+    if (eh->e_type != M11_ET_EXEC && eh->e_type != M11_ET_DYN) return M11_ERR_TYPE;
+    if (eh->e_machine != M11_EM_X86_64) return M11_ERR_MACHINE;
+    if (eh->e_ehsize != sizeof(struct m11_elf64_ehdr)) return M11_ERR_EHSIZE;
+    rc = m11_validate_phdr_bounds(eh, image_size); if (rc != M11_OK) return rc;
+    if (m11_validate_user_range(region, eh->e_entry, 1u) != M11_OK) return M11_ERR_ENTRY;
+    const unsigned char *bytes = (const unsigned char *)image;
+    const struct m11_elf64_phdr *ph = (const struct m11_elf64_phdr *)(const void *)(bytes + eh->e_phoff);
+    out_plan->entry = eh->e_entry;
+    for (uint16_t i = 0u; i < eh->e_phnum; ++i) {
+        if (ph[i].p_type != M11_PT_LOAD) continue;
+        if (out_plan->segment_count >= M11_MAX_LOAD_SEGMENTS) { m11_zero_plan(out_plan); return M11_ERR_SEGCOUNT; }
+        rc = m11_validate_load_segment(&ph[i], image_size, region);
+        if (rc != M11_OK) { m11_zero_plan(out_plan); return rc; }
+        struct m11_segment_plan *seg = &out_plan->segments[out_plan->segment_count];
+        seg->file_offset = ph[i].p_offset; seg->vaddr = ph[i].p_vaddr;
+        seg->filesz = ph[i].p_filesz; seg->memsz = ph[i].p_memsz;
+        seg->align = ph[i].p_align; seg->flags = ph[i].p_flags;
+        out_plan->segment_count++;
+    }
+    if (out_plan->segment_count == 0u) return M11_ERR_SEGCOUNT;
+    return M11_OK;
+}
+const char *m11_error_name(int code) {
+    switch (code) {
+        case M11_OK: return "M11_OK";
+        case M11_ERR_NULL: return "M11_ERR_NULL";
+        case M11_ERR_SIZE: return "M11_ERR_SIZE";
+        case M11_ERR_MAGIC: return "M11_ERR_MAGIC";
+        case M11_ERR_CLASS: return "M11_ERR_CLASS";
+        case M11_ERR_ENDIAN: return "M11_ERR_ENDIAN";
+        case M11_ERR_VERSION: return "M11_ERR_VERSION";
+        case M11_ERR_TYPE: return "M11_ERR_TYPE";
+        case M11_ERR_MACHINE: return "M11_ERR_MACHINE";
+        case M11_ERR_EHSIZE: return "M11_ERR_EHSIZE";
+        case M11_ERR_PHENTSIZE: return "M11_ERR_PHENTSIZE";
+        case M11_ERR_PHBOUNDS: return "M11_ERR_PHBOUNDS";
+        case M11_ERR_ALIGN: return "M11_ERR_ALIGN";
+        case M11_ERR_SEGBOUNDS: return "M11_ERR_SEGBOUNDS";
+        case M11_ERR_SEGRANGE: return "M11_ERR_SEGRANGE";
+        case M11_ERR_SEGCOUNT: return "M11_ERR_SEGCOUNT";
+        case M11_ERR_ENTRY: return "M11_ERR_ENTRY";
+        case M11_ERR_FLAGS: return "M11_ERR_FLAGS";
+        default: return "M11_ERR_UNKNOWN";
+    }
+}
+ENDOFFILE
+
+echo "OK: m11_elf_loader.c"
+cat > tests/m11/m11_host_test.c << 'ENDOFFILE'
+#include "m11_elf_loader.h"
+#include <stdio.h>
+#include <string.h>
+
+#define IMAGE_SIZE 12288u
+
+static struct m11_user_region test_region(void) {
+    struct m11_user_region r;
+    r.base = 0x0000000000400000ull; r.limit = 0x0000008000000000ull; return r;
+}
+static void make_valid_image(unsigned char *image) {
+    memset(image, 0, IMAGE_SIZE);
+    struct m11_elf64_ehdr *eh = (struct m11_elf64_ehdr *)(void *)image;
+    eh->e_ident[0]=M11_ELFMAG0; eh->e_ident[1]=M11_ELFMAG1;
+    eh->e_ident[2]=M11_ELFMAG2; eh->e_ident[3]=M11_ELFMAG3;
+    eh->e_ident[4]=M11_ELFCLASS64; eh->e_ident[5]=M11_ELFDATA2LSB; eh->e_ident[6]=M11_EV_CURRENT;
+    eh->e_type=M11_ET_EXEC; eh->e_machine=M11_EM_X86_64; eh->e_version=M11_EV_CURRENT;
+    eh->e_entry=0x401000ull; eh->e_phoff=sizeof(struct m11_elf64_ehdr);
+    eh->e_ehsize=sizeof(struct m11_elf64_ehdr); eh->e_phentsize=sizeof(struct m11_elf64_phdr);
+    eh->e_phnum=2u;
+    struct m11_elf64_phdr *ph = (struct m11_elf64_phdr *)(void *)(image + eh->e_phoff);
+    ph[0].p_type=M11_PT_LOAD; ph[0].p_flags=M11_PF_R|M11_PF_X;
+    ph[0].p_offset=0x1000u; ph[0].p_vaddr=0x400000ull; ph[0].p_filesz=16u; ph[0].p_memsz=4096u; ph[0].p_align=M11_PAGE_SIZE;
+    ph[1].p_type=M11_PT_LOAD; ph[1].p_flags=M11_PF_R|M11_PF_W;
+    ph[1].p_offset=0x2000u; ph[1].p_vaddr=0x401000ull; ph[1].p_filesz=8u; ph[1].p_memsz=4096u; ph[1].p_align=M11_PAGE_SIZE;
+}
+static int expect_code(const char *name, int got, int expected) {
+    if (got != expected) { printf("FAIL %s: got=%s(%d) expected=%s(%d)\n", name, m11_error_name(got), got, m11_error_name(expected), expected); return 1; }
+    printf("PASS %s: %s\n", name, m11_error_name(got)); return 0;
+}
+int main(void) {
+    unsigned failures = 0u;
+    unsigned char image[IMAGE_SIZE];
+    struct m11_process_image_plan plan;
+    struct m11_elf64_phdr *ph;
+    make_valid_image(image);
+    int rc = m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan);
+    failures += (unsigned)expect_code("valid ELF64 image", rc, M11_OK);
+    if (rc == M11_OK && (plan.entry != 0x401000ull || plan.segment_count != 2u)) {
+        printf("FAIL valid plan fields\n"); failures++;
+    } else if (rc == M11_OK) {
+        printf("PASS valid plan fields: entry=0x%llx segments=%u\n", (unsigned long long)plan.entry, plan.segment_count);
+    }
+    make_valid_image(image); image[0] = 0u;
+    failures += (unsigned)expect_code("bad magic", m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_MAGIC);
+    make_valid_image(image); ((struct m11_elf64_ehdr *)(void *)image)->e_machine = 3u;
+    failures += (unsigned)expect_code("bad machine", m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_MACHINE);
+    make_valid_image(image); ((struct m11_elf64_ehdr *)(void *)image)->e_entry = 0x1000u;
+    failures += (unsigned)expect_code("entry outside user range", m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_ENTRY);
+    make_valid_image(image); ph = (struct m11_elf64_phdr *)(void *)(image + sizeof(struct m11_elf64_ehdr));
+    ph[0].p_memsz = 4u; ph[0].p_filesz = 16u;
+    failures += (unsigned)expect_code("memsz below filesz", m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_SEGBOUNDS);
+    make_valid_image(image); ph = (struct m11_elf64_phdr *)(void *)(image + sizeof(struct m11_elf64_ehdr));
+    ph[0].p_offset = 0x3000u; ph[0].p_filesz = 1u;
+    failures += (unsigned)expect_code("file range outside image", m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_SEGBOUNDS);
+    make_valid_image(image); ph = (struct m11_elf64_phdr *)(void *)(image + sizeof(struct m11_elf64_ehdr));
+    ph[0].p_align = 24u;
+    failures += (unsigned)expect_code("bad alignment", m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_ALIGN);
+    make_valid_image(image); ph = (struct m11_elf64_phdr *)(void *)(image + sizeof(struct m11_elf64_ehdr));
+    ph[0].p_vaddr = 0x0000800000000000ull;
+    failures += (unsigned)expect_code("segment outside user range", m11_elf64_plan_load(image, IMAGE_SIZE, test_region(), &plan), M11_ERR_SEGRANGE);
+    if (failures != 0u) { printf("M11 host tests failed: %u\n", failures); return 1; }
+    printf("M11 host tests passed.\n"); return 0;
+}
+ENDOFFILE
+
+echo "OK: m11_host_test.c"
+cat > Makefile.m11 << 'ENDOFFILE'
+CC        ?= clang
+OBJDUMP   ?= objdump
+READELF   ?= readelf
+NM        ?= nm
+SHA256SUM ?= sha256sum
+HOST_CFLAGS   := -std=c17 -Wall -Wextra -Werror -O2 -g -Iinclude/mcsos/user
+TARGET_CFLAGS := --target=x86_64-unknown-none -std=c17 -Wall -Wextra -Werror \
+                 -O2 -g -ffreestanding -fno-builtin -fno-stack-protector \
+                 -fno-pic -mno-red-zone -Iinclude/mcsos/user -c
+.PHONY: all host-test freestanding audit clean
+all: host-test freestanding audit
+host-test: build/m11_host_test
+	./build/m11_host_test | tee build/m11_host_test.log
+build/m11_host_test: kernel/user/m11_elf_loader.c include/mcsos/user/m11_elf_loader.h tests/m11/m11_host_test.c
+	mkdir -p build
+	$(CC) $(HOST_CFLAGS) kernel/user/m11_elf_loader.c tests/m11/m11_host_test.c -o $@
+freestanding: build/m11_elf_loader.o
+build/m11_elf_loader.o: kernel/user/m11_elf_loader.c include/mcsos/user/m11_elf_loader.h
+	mkdir -p build
+	$(CC) $(TARGET_CFLAGS) kernel/user/m11_elf_loader.c -o $@ 2>&1 | tee build/m11_freestanding.log
+audit: build/m11_elf_loader.o
+	$(NM) -u build/m11_elf_loader.o > build/m11_nm_undefined.txt
+	@[ ! -s build/m11_nm_undefined.txt ] && echo "[OK] nm -u: kosong" || (echo "[FAIL] ada undefined symbol"; exit 1)
+	$(READELF) -h build/m11_elf_loader.o | tee build/m11_readelf_header.txt
+	$(OBJDUMP) -dr build/m11_elf_loader.o > build/m11_objdump.txt
+	$(SHA256SUM) build/m11_elf_loader.o kernel/user/m11_elf_loader.c include/mcsos/user/m11_elf_loader.h tests/m11/m11_host_test.c > build/m11_sha256.txt
+	@grep -q 'ELF64' build/m11_readelf_header.txt && echo "[OK] ELF64 confirmed" || (echo "[FAIL] bukan ELF64"; exit 1)
+	@grep -q 'm11_elf64_plan_load' build/m11_objdump.txt && echo "[OK] symbol m11_elf64_plan_load found" || (echo "[FAIL] symbol tidak ditemukan"; exit 1)
+	@echo "[OK] checksum:"; cat build/m11_sha256.txt
+clean:
+	rm -rf build/m11_host_test build/m11_elf_loader.o build/m11_*.log build/m11_*.txt
+ENDOFFILE
+
+echo "OK: Makefile.m11"
+cat > scripts/m11_preflight.sh << 'ENDOFFILE'
+#!/usr/bin/env bash
+set -euo pipefail
+echo "[M11] Preflight lingkungan dan artefak M0-M10"
+for tool in git make clang nm readelf objdump sha256sum; do
+  command -v "$tool" >/dev/null 2>&1 && echo "[OK] $tool -> $(command -v $tool)" || { echo "[FAIL] $tool tidak ditemukan"; exit 1; }
+done
+clang --version | sed -n '1p'
+for d in kernel arch include scripts tests build; do
+  [ -d "$d" ] && echo "[OK] dir $d" || echo "[WARN] dir $d belum ada"
+done
+for m in kernel_main panic idt pmm vmm kmalloc sched syscall; do
+  grep -R "$m" kernel arch include 2>/dev/null | head -n1 >/dev/null 2>&1 && echo "[OK] marker: $m" || echo "[WARN] marker belum ditemukan: $m"
+done
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 && echo "[OK] commit: $(git rev-parse --short HEAD) branch: $(git rev-parse --abbrev-ref HEAD)" || echo "[WARN] bukan git repo"
+git status --short
+echo "[M11] Preflight selesai."
+ENDOFFILE
+
+chmod +x scripts/m11_preflight.sh
+echo "OK: m11_preflight.sh"
+./scripts/m11_preflight.sh | tee build/m11_preflight.log
+make -f Makefile.m11 CC=clang all
+git add include/mcsos/user/ kernel/user/ tests/m11/         Makefile.m11 scripts/m11_preflight.sh         build/m11_host_test.log build/m11_preflight.log         build/m11_nm_undefined.txt build/m11_readelf_header.txt         build/m11_sha256.txt build/m11_freestanding.log
+git commit -m "M11: add ELF64 user loader, host test PASS, freestanding audit PASS"
+git log --oneline -3
 uname -a
 cat /etc/os-release
 clang --version || true
-gcc --version || true
-ld.lld --version || true
-ld --version | head -n 1 || true
+cc --version | head -n 1 || true
 make --version | head -n 1
-qemu-system-x86_64 --version || true
+qemu-system-x86_64 --version | head -n 1 || true
 gdb --version | head -n 1 || true
-readelf --version | head -n 1
-objdump --version | head -n 1
-nm --version | head -n 1
+nm --version | head -n 1 || true
+readelf --version | head -n 1 || true
+objdump --version | head -n 1 || true
 git --version
 git status --short
-make m6-all || true
-make m7-all || true
-find build -maxdepth 3 -type f \( -name '*.log' -o -name '*.map' -o -name '*.txt' \) | sort | tail -n 50
-git init
-git add .
-git commit -m "M8: initial commit"
-git status --short
-git switch -c praktikum-m8-kernel-heap
-mkdir -p include/mcsos kernel/mm tests scripts build/m8
 git branch --show-current
-find include kernel tests scripts -maxdepth 3 -type d | sort
-nano include/mcsos/kmem.h
-$EDITOR include/mcsos/kmem.h
-nano kernel/mm/kmem.c
-nano tests/test_kmem.c
-Makefile
-cat include/mcsos/kmem.h | head -5
-cat kernel/mm/kmem.c | head -5
-cat tests/test_kmem.c | head -5
-pwd
-ls ~/mcsos/ 2>/dev/null || echo "mcsos kosong atau tidak ada"
-wc -l include/mcsos/kmem.h kernel/mm/kmem.c tests/test_kmem.c
-cat Makefile | head -20
-cat include/mcsos/kmem.h
-echo "=== kmem.c ==="
-cat kernel/mm/kmem.c
-echo "=== test_kmem.c ==="
-cat tests/test_kmem.c
-nano CC ?= clang
-CFLAGS_COMMON := -std=c17 -Wall -Wextra -Werror -Iinclude
-CFLAGS_KERNEL := $(CFLAGS_COMMON) -ffreestanding -fno-builtin -fno-stack-protector -mno-red-zone
-BUILD_DIR := build/m8
-.PHONY: m8-clean m8-kmem-host-test m8-kmem-freestanding m8-audit m8-all
-m8-clean:
-	$(RM) -r $(BUILD_DIR)
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
-m8-kmem-freestanding: | $(BUILD_DIR)
-	$(CC) $(CFLAGS_KERNEL) -c kernel/mm/kmem.c -o $(BUILD_DIR)/kmem.freestanding.o
-m8-kmem-host-test: | $(BUILD_DIR)
-	$(CC) $(CFLAGS_COMMON) tests/test_kmem.c kernel/mm/kmem.c -o $(BUILD_DIR)/test_kmem
-	./$(BUILD_DIR)/test_kmem | tee $(BUILD_DIR)/test_kmem.log
-m8-audit: m8-kmem-freestanding
-	nm -u $(BUILD_DIR)/kmem.freestanding.o | tee $(BUILD_DIR)/nm_u.txt
-	test ! -s $(BUILD_DIR)/nm_u.txt
-	readelf -h $(BUILD_DIR)/kmem.freestanding.o > $(BUILD_DIR)/readelf_h.txt
-	objdump -dr $(BUILD_DIR)/kmem.freestanding.o > $(BUILD_DIR)/kmem.objdump.txt
-m8-all: m8-kmem-host-test m8-audit
-nano Makefile
-nano scripts/check_m8_kmem.sh
-chmod +x scripts/check_m8_kmem.sh
-make m8-kmem-host-test
-mkdir -p build/m8
-clang -std=c17 -Wall -Wextra -Werror -Iinclude   tests/test_kmem.c kernel/mm/kmem.c -o build/m8/test_kmem
-./build/m8/test_kmem | tee build/m8/test_kmem.log
-make m8-audit
-mkdir -p build/m8
-clang -std=c17 -Wall -Wextra -Werror -ffreestanding -fno-builtin   -Iinclude -c kernel/mm/kmem.c -o build/m8/kmem.freestanding.o
-nm -u build/m8/kmem.freestanding.o | tee build/m8/nm_u.txt
-readelf -h build/m8/kmem.freestanding.o | tee build/m8/readelf_h.txt
-objdump -dr build/m8/kmem.freestanding.o > build/m8/kmem.objdump.txt
-test ! -s build/m8/nm_u.txt
-git add include/mcsos/kmem.h kernel/mm/kmem.c tests/test_kmem.c         Makefile scripts/check_m8_kmem.sh         build/m8/test_kmem.log build/m8/nm_u.txt build/m8/readelf_h.txt
-git commit -m "M8: add early kernel heap allocator (host test PASS, freestanding audit PASS)"
-git log --oneline -3
-bash scripts/check_m8_kmem.sh
-nano kernel/main.c
-# Lihat dulu struktur kernel yang ada
-ls kernel/
-cat kernel/mm/ 2>/dev/null || ls kernel/mm/
-cat kernel/main.c
-ls kernel/mm/
-find kernel include -name "*.h" | sort
-nano kernel/main.c
-cat > kernel/main.c << 'EOF'
-#include "mcsos/kmem.h"
+git log --oneline -5
+mkdir -p evidence/M12
+{   date -Is;   uname -a;   clang --version | head -n 1 || true;   cc --version | head -n 1 || true;   make --version | head -n 1;   git rev-parse --short HEAD;   git status --short; } | tee evidence/M12/preflight.log
+git checkout -b praktikum/m12-sync
+mkdir -p include kernel/sync tests scripts evidence/M12
+nano include/mcs_sync.h 
+nano kernel/sync/lockdep.c
+nano kernel/sync/spinlock.c
+nano kernel/sync/mutex.c 
+tests/m12_sync_host_test.c
+nano tests/m12_sync_host_test.c
+nano Makefile.m12 
+make -f Makefile.m12 clean
+make -f Makefile.m12 all CC=clang | tee evidence/M12/m12-build.log
+make -f Makefile.m12 all CC=clang HOSTCC=clang
+nm -u build/m12/lockdep.o build/m12/spinlock.o build/m12/mutex.o | tee evidence/M12/nm-undefined.txt
+readelf -h build/m12/lockdep.o | tee evidence/M12/readelf-lockdep.txt
+objdump -d build/m12/spinlock.o | tee evidence/M12/objdump-spinlock.txt
+sha256sum build/m12/lockdep.o build/m12/spinlock.o build/m12/mutex.o build/m12/m12_sync_host_test   | tee evidence/M12/sha256sums.txt
+git status --short
+git branch --show-current
+git checkout -b praktikum/m12-sync
+git add include/mcs_sync.h         kernel/sync/lockdep.c         kernel/sync/spinlock.c         kernel/sync/mutex.c         tests/m12_sync_host_test.c         Makefile.m12         evidence/M12/
+git commit -m "M12: add spinlock, mutex, lockdep, host test, freestanding audit"
+git log --oneline -5
+git rev-parse HEAD
+ls Makefile
+cat Makefile | head -30
+ls build/*.iso 2>/dev/null || echo "tidak ada ISO"
+ls build/*.img 2>/dev/null || echo "tidak ada IMG"
+ls build/kernel.elf 2>/dev/null || echo "tidak ada kernel.elf"
+find build -name "*.iso" -o -name "*.img" -o -name "*.elf" 2>/dev/null
+ls mcsos/
+ls src/mcsos/
+mkdir -p evidence/M12/qemu
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial.log   -no-reboot   -no-shutdown   -d int,guest_errors   -D evidence/M12/qemu/qemu-debug.log   -cdrom src/mcsos/mcsos.iso   -display none
+cat evidence/M12/qemu/serial.log
+grep -i "m12\|sync\|spinlock\|selftest" evidence/M12/qemu/serial.log
+cat src/mcsos/kmain.c
+cat -n src/mcsos/kmain.c | head -80
+wc -l src/mcsos/kmain.c
+cat -n src/mcsos/kmain.c
+find src/mcsos -name "*.c" | sort
+find mcsos -name "*.c" | sort
+cat -n src/mcsos/kernel/core/kmain.c
+cat > src/mcsos/kernel/core/m12_sync_selftest.c <<'EOF'
+#include "mcs_sync.h"
 
-/* Logging minimal freestanding — ganti dengan serial logger kernel jika ada */
-static void klog(const char *msg) {
-    (void)msg;
-    /* TODO: serial_puts(msg); */
-}
+static mcs_spinlock_t boot_stats_lock;
+static mcs_lockdep_state_t boot_lockdep;
+static uint64_t boot_counter;
 
-/* Arena heap statis untuk early kernel */
-static unsigned char early_heap[4096u * 64u]
-    __attribute__((aligned(16)));
+void m12_sync_selftest(void) {
+    mcs_lockdep_init(&boot_lockdep);
+    mcs_spin_init(&boot_stats_lock, 10u, "boot_stats");
 
-static void heap_init_early(void) {
-    int ret = kmem_init(early_heap, sizeof(early_heap));
-    if (ret != 0) {
-        klog("[PANIC] kmem_init failed\n");
-        while (1) {} /* halt */
-    }
-    klog("[M8] heap initialized\n");
-
-    kmem_stats_t st;
-    kmem_get_stats(&st);
-    (void)st;
-    /* serial_printf("[M8] heap total=%zu free=%zu blocks=%zu\n",
-                     st.total_bytes, st.free_bytes, st.free_count); */
-}
-
-void kernel_main(void) {
-    /* TODO: pmm_init() dari M6 */
-    /* TODO: vmm_init() dari M7 */
-    heap_init_early();
-
-    /* Smoke test alokasi */
-    void *p = kmem_alloc(64);
-    if (p != (void *)0) {
-        klog("[M8] kmem_alloc smoke test PASS\n");
-        kmem_free_checked(p);
-    } else {
-        klog("[M8] kmem_alloc smoke test FAIL\n");
+    if (mcs_lockdep_before_acquire(&boot_lockdep, 10u, "boot_stats") != MCS_SYNC_OK) {
+        for (;;) { __asm__ volatile ("hlt"); }
     }
 
-    while (1) {}
+    mcs_spin_lock(&boot_stats_lock);
+    boot_counter++;
+    mcs_spin_unlock(&boot_stats_lock);
+
+    if (mcs_lockdep_after_release(&boot_lockdep, 10u, "boot_stats") != MCS_SYNC_OK) {
+        for (;;) { __asm__ volatile ("hlt"); }
+    }
 }
 EOF
 
-make m8-kmem-freestanding 2>&1
-# Kompilasi main.c sekalian untuk cek syntax:
-cc -std=c17 -Wall -Wextra -Werror -Iinclude    -ffreestanding -fno-builtin -c    kernel/main.c -o build/m8/main.o && echo "main.c OK"
-git add kernel/main.c
-git commit -m "M8: integrate early heap into kernel_main"
-# Jalankan full check sekali lagi untuk bukti final
-make m8-all 2>&1 | tee build/m8/final_build.log
-bash scripts/check_m8_kmem.sh
-# Ringkasan readiness gate
-echo "=== M8 Readiness Gates ==="
-echo "G0 freestanding compile : $(test -f build/m8/kmem.freestanding.o && echo PASS || echo FAIL)"
-echo "G1 host unit test       : $(grep -q PASS build/m8/test_kmem.log && echo PASS || echo FAIL)"
-echo "G2 nm -u kosong         : $(test ! -s build/m8/nm_u.txt && echo PASS || echo FAIL)"
-echo "G3 ELF64 x86-64         : $(grep -q X86-64 build/m8/readelf_h.txt && echo PASS || echo FAIL)"
-echo "G6 git commit           : $(git log --oneline -1)"
-cat kernel/main.c
-make              # build kernel image
-make run 2>&1 | tee build/m8/qemu_m8.log
-# 1. Cek nama target QEMU yang tersedia
-grep -n "^[a-zA-Z].*:" Makefile | head -30
-# 2. Buat ulang folder build/m8 dulu
-mkdir -p build/m8
-# 3. Cek apakah QEMU tersedia
-qemu-system-x86_64 --version 2>/dev/null || echo "QEMU tidak ditemukan"
-# 4. Lihat isi Makefile bagian run/qemu
-grep -n -i "qemu\|run\|iso\|cdrom" Makefile | head -20
-# Cek struktur repo secara keseluruhan
-ls -la
-# Cari file ISO atau kernel ELF yang mungkin sudah dibuat di modul sebelumnya
-find . -name "*.iso" -o -name "*.elf" -o -name "kernel.bin" 2>/dev/null | grep -v ".git"
-# Cek apakah ada Makefile lain atau build system dari M2-M7
-find . -name "Makefile" -o -name "GNUmakefile" 2>/dev/null | grep -v ".git"
-# Cek isi direktori build (selain build/m8)
-ls -la build/ 2>/dev/null || echo "folder build tidak ada selain build/m8"
-# Cek target di Makefile mcsos
-grep -n "^[a-zA-Z].*:" mcsos/Makefile | head -30
-# Cek target di Makefile src/mcsos
-grep -n "^[a-zA-Z].*:" src/mcsos/Makefile | head -30
-# Cek apakah ISO bisa langsung dijalankan
-ls -lh mcsos/build/mcsos.iso src/mcsos/build/mcsos.iso 2>/dev/null
-# Lihat isi lengkap target run-qemu-smoke di mcsos/Makefile
-sed -n '46,60p' mcsos/Makefile
-# Cek apakah kmem.h dan kmem.c sudah ada di mcsos/
-find mcsos -name "kmem.*" 2>/dev/null
-ls mcsos/include/ mcsos/src/ 2>/dev/null
-# Langkah 1: Copy kmem ke mcsos
-cp include/mcsos/kmem.h mcsos/include/kmem.h
-cp kernel/mm/kmem.c mcsos/src/kmem.c
-# Langkah 2: Lihat isi kernel.c untuk tahu di mana harus menambahkan heap bootstrap
-cat mcsos/src/kernel.c
-# Langkah 3: Tambahkan integrasi M8 ke kernel.c
-cat >> mcsos/src/kernel.c << 'PATCH'
+cp include/mcs_sync.h src/mcsos/kernel/include/mcs_sync.h 2>/dev/null || cp include/mcs_sync.h src/mcsos/include/mcs_sync.h 2>/dev/null
+ls src/mcsos/include/
+ls src/mcsos/kernel/include/ 2>/dev/null || echo "tidak ada"
+rm src/mcsos/kernel/core/m12_sync_selftest.c
+cat > src/mcsos/kernel/core/m12_sync_selftest.c << 'ENDOFFILE'
+#include <mcs_sync.h>
 
-/* ===== M8: Early Kernel Heap ===== */
-#include "kmem.h"
+static mcs_spinlock_t boot_stats_lock;
+static mcs_lockdep_state_t boot_lockdep;
+static uint64_t boot_counter;
 
-#define M8_BOOT_HEAP_SIZE (64u * 1024u)
-static unsigned char m8_boot_heap[M8_BOOT_HEAP_SIZE] __attribute__((aligned(4096)));
+void m12_sync_selftest(void) {
+    mcs_lockdep_init(&boot_lockdep);
+    mcs_spin_init(&boot_stats_lock, 10u, "boot_stats");
 
-static void m8_heap_bootstrap(void) {
-    int rc = kmem_init(m8_boot_heap, sizeof(m8_boot_heap));
-    if (rc != 0) {
-        panic("M8: kmem_init failed");
+    if (mcs_lockdep_before_acquire(&boot_lockdep, 10u, "boot_stats") != MCS_SYNC_OK) {
+        for (;;) { __asm__ volatile ("hlt"); }
     }
-    serial_write("[m8] kmem_init OK\n");
 
-    void *probe = kmem_alloc(128);
-    if (probe == 0) {
-        panic("M8: kmem_alloc probe failed");
+    mcs_spin_lock(&boot_stats_lock);
+    boot_counter++;
+    mcs_spin_unlock(&boot_stats_lock);
+
+    if (mcs_lockdep_after_release(&boot_lockdep, 10u, "boot_stats") != MCS_SYNC_OK) {
+        for (;;) { __asm__ volatile ("hlt"); }
     }
-    serial_write("[m8] kmem_alloc probe OK\n");
-
-    if (kmem_free_checked(probe) != 0) {
-        panic("M8: kmem_free_checked probe failed");
-    }
-    serial_write("[m8] kmem_free_checked probe OK\n");
-
-    kmem_stats_t st;
-    kmem_get_stats(&st);
-    serial_write("[m8] kmem initialized total=");
-    serial_write_u64_hex((uint64_t)st.total_bytes);
-    serial_write(" free=");
-    serial_write_u64_hex((uint64_t)st.free_bytes);
-    serial_write(" largest=");
-    serial_write_u64_hex((uint64_t)st.largest_free);
-    serial_write(" blocks=");
-    serial_write_u64_hex((uint64_t)st.block_count);
-    serial_write("\n");
 }
-PATCH
+ENDOFFILE
 
-sed -i 's/serial_write("\[m7\] kernel_main done\\n");/serial_write("[m7] kernel_main done\\n");\n    m8_heap_bootstrap();\n    serial_write("[m8] checkpoint reached\\n");/' mcsos/src/kernel.c
-# Pastikan semua bagian ada
-grep -n "m8\|kmem\|heap" mcsos/src/kernel.c
-# Langkah 4: Tambahkan kmem.o ke KERNEL_OBJS di Makefile mcsos
-sed -i 's/KERNEL_OBJS :=\(.*\)/KERNEL_OBJS :=\1 build\/kmem.o/' mcsos/Makefile
-# Verifikasi
-grep "KERNEL_OBJS" mcsos/Makefile
-# Langkah 5: Build ulang ISO
-cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
-# Kembali ke root dulu
-cd ~
-# Fix 1: Ganti include di kmem.h agar pakai types.h mcsos, bukan stdint.h standar
-# Lihat dulu isi kmem.h yang sudah di-copy
-cat mcsos/include/kmem.h
-# Fix 2: Lihat baris 108-120 kernel.c untuk pastikan posisi yang benar
-sed -n '105,125p' mcsos/src/kernel.c
-# Fix kmem.h: ganti stdint.h dan stddef.h dengan types.h milik mcsos
-sed -i 's/#include <stddef.h>//' mcsos/include/kmem.h
-sed -i 's/#include <stdint.h>/#include "types.h"/' mcsos/include/kmem.h
-# Verifikasi
-head -10 mcsos/include/kmem.h
-# Fix urutan fungsi: pindahkan deklarasi m8_heap_bootstrap ke atas kernel_main
-# Tambahkan forward declaration sebelum kernel_main
-sed -i 's/void kernel_main(void)/static void m8_heap_bootstrap(void);\n\nvoid kernel_main(void)/' mcsos/src/kernel.c
-# Verifikasi baris sekitar kernel_main
-grep -n "m8_heap_bootstrap\|kernel_main" mcsos/src/kernel.c
-# Build ulang
-cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
-cd ~
-# Fix include path di kmem.c yang sudah di-copy ke mcsos
-sed -i 's|#include "mcsos/kmem.h"|#include "kmem.h"|' mcsos/src/kmem.c
-# Verifikasi
-head -3 mcsos/src/kmem.c
-# Build ulang
-cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
-cd ~
-cat mcsos/include/types.h
-# Cek apakah SIZE_MAX juga ada
-grep -n "uintptr\|size_t\|SIZE_MAX" mcsos/include/types.h
-# Tambahkan uintptr_t dan size_t ke types.h jika belum ada
-cat >> mcsos/include/types.h << 'EOF'
+cat -n src/mcsos/kernel/core/m12_sync_selftest.c
+cat > /tmp/kmain_patch.py << 'EOF'
+import re
 
-/* M8 additions */
-#ifndef _UINTPTR_T_DEFINED
-typedef unsigned long uintptr_t;
-#define _UINTPTR_T_DEFINED
-#endif
+with open('src/mcsos/kernel/core/kmain.c', 'r') as f:
+    content = f.read()
 
-#ifndef _SIZE_T_DEFINED
-typedef unsigned long size_t;
-#define _SIZE_T_DEFINED
-#endif
+# Tambah deklarasi setelah include terakhir
+content = content.replace(
+    'extern uint8_t __kernel_start[];',
+    'extern void m12_sync_selftest(void);\nextern uint8_t __kernel_start[];'
+)
 
-#ifndef SIZE_MAX
-#define SIZE_MAX (~(size_t)0)
-#endif
+# Tambah pemanggilan setelah M10 syscall initialized
+content = content.replace(
+    'log_writeln("[M9] scheduler initialized");',
+    'm12_sync_selftest();\n    log_writeln("[M12] sync selftest passed");\n    log_writeln("[M9] scheduler initialized");'
+)
+
+with open('src/mcsos/kernel/core/kmain.c', 'w') as f:
+    f.write(content)
+
+print("Done")
 EOF
 
-# Verifikasi
-tail -15 mcsos/include/types.h
-# Build ulang
-cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
-cd ~
-# Tambahkan UINTPTR_MAX sebelum #endif penutup types.h
-sed -i 's|#ifndef SIZE_MAX|#ifndef UINTPTR_MAX\n#define UINTPTR_MAX (~(uintptr_t)0)\n#endif\n\n#ifndef SIZE_MAX|' mcsos/include/types.h
-# Verifikasi
-grep -n "UINTPTR_MAX\|SIZE_MAX" mcsos/include/types.h
-# Build ulang
-cd mcsos && make clean && make build/mcsos.iso 2>&1 | tail -20
-cd ~/mcsos
-mkdir -p ../build/m8
-make run-qemu-smoke 2>&1 | tee ../build/m8/qemu_m8.log
-# Lihat isi log
-cat ../build/m8/qemu_m8.log
-cd ~
-# Salin log QEMU ke lokasi yang benar (saat ini tersimpan di mcsos/build/m7_qemu.log juga)
-cp mcsos/build/m7_qemu.log build/m8/qemu_m8.log
-# Simpan git diff sebagai bukti lampiran laporan
-git diff HEAD > build/m8/git_diff.patch
-# Jalankan preflight check sekali lagi sebagai bukti final
-bash scripts/check_m8_kmem.sh
-# Commit final sesuai panduan bagian 22
-git add include/mcsos/kmem.h kernel/mm/kmem.c tests/test_kmem.c
-git add scripts/check_m8_kmem.sh Makefile
-git add mcsos/src/kmem.c mcsos/src/kernel.c mcsos/include/kmem.h mcsos/include/types.h mcsos/Makefile
-git add build/m8/test_kmem.log build/m8/nm_u.txt build/m8/readelf_h.txt build/m8/qemu_m8.log || true
-git commit -m "M8: add early kernel heap allocator and QEMU integration"
-# Verifikasi semua gate
-echo "=== M8 Readiness Gates ==="
-echo "G0 freestanding compile : $(test -f build/m8/kmem.freestanding.o && echo PASS || echo FAIL)"
-echo "G1 host unit test       : $(grep -q PASS build/m8/test_kmem.log && echo PASS || echo FAIL)"
-echo "G2 nm -u kosong         : $(test ! -s build/m8/nm_u.txt && echo PASS || echo FAIL)"
-echo "G3 ELF64 x86-64         : $(grep -q X86-64 build/m8/readelf_h.txt && echo PASS || echo FAIL)"
-echo "G4 QEMU log             : $(grep -q 'kmem initialized' build/m8/qemu_m8.log && echo PASS || echo FAIL)"
-echo "G5 laporan              : PERLU DITULIS"
-echo "G6 git commit           : $(git log --oneline -1)"
-# Commit perubahan mcsos sebagai submodule secara terpisah
-cd mcsos
-git add src/kmem.c src/kernel.c include/kmem.h include/types.h Makefile
-git commit -m "M8: integrate kmem allocator into mcsos kernel"
-cd ~
-# Update pointer submodule di repo utama
-git add mcsos
-git commit -m "M8: update mcsos submodule pointer to include heap integration"
+python3 /tmp/kmain_patch.py
+cat -n src/mcsos/kernel/core/kmain.c
+cd src/mcsos
+cat Makefile | head -30
+grep "COMMON_CFLAGS" Makefile | head -3
+ls kernel/include/
+make 2>&1 | tail -20
+cp ~/kernel/sync/lockdep.c kernel/core/lockdep.c
+cp ~/kernel/sync/spinlock.c kernel/core/spinlock.c
+cp ~/kernel/sync/mutex.c kernel/core/mutex.c
+ls kernel/core/
+make 2>&1 | tail -20
+make iso 2>&1 | tail -10
+grep "^[a-zA-Z]" Makefile | grep ":" | head -20
+grep "^\.PHONY" Makefile
+ls mcsos.iso
+ls isodir/
+ls limine/
+ls scripts/
+cat scripts/*.sh 2>/dev/null || ls scripts/
+bash scripts/make_iso.sh 2>&1 | tail -15
+cd ~/
+mkdir -p evidence/M12/qemu
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial.log   -no-reboot   -no-shutdown   -d int,guest_errors   -D evidence/M12/qemu/qemu-debug.log   -cdrom src/mcsos/build/mcsos.iso   -display none
+cat evidence/M12/qemu/serial.log
+cat evidence/M12/qemu/qemu-debug.log | head -30
+ls -lh src/mcsos/build/mcsos.iso
+ls -lh src/mcsos/mcsos.iso
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial_old.log   -no-reboot   -no-shutdown   -cdrom src/mcsos/mcsos.iso   -display none
+cat evidence/M12/qemu/serial_old.log
+cat src/mcsos/build/iso_root/boot/limine/limine.conf
+cat src/mcsos/limine.conf 2>/dev/null || cat src/mcsos/configs/limine.conf 2>/dev/null
+cd src/mcsos
+printf 'timeout=5\n\n/MCSOS 260502 M12\n\tPROTOCOL=limine\n\tKERNEL_PATH=boot():///boot/kernel.elf\n\tKASLR=no\n'   > build/iso_root/boot/limine/limine.conf
+cp build/iso_root/boot/limine/limine.conf build/iso_root/limine.conf
+cat build/iso_root/boot/limine/limine.conf
+xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -isohybrid-gpt-basdat   -o build/mcsos.iso   build/iso_root
+limine/limine bios-install build/mcsos.iso
+echo "[OK] ISO rebuilt"
+cd ~/
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial.log   -no-reboot   -no-shutdown   -d int,guest_errors   -D evidence/M12/qemu/qemu-debug.log   -cdrom src/mcsos/build/mcsos.iso   -display none
+cat evidence/M12/qemu/serial.log
+cd src/mcsos
+7z l mcsos.iso | grep limine.conf
+7z e mcsos.iso boot/limine/limine.conf -so 2>/dev/null || isoinfo -i mcsos.iso -x "/BOOT/LIMINE/LIMINE.CONF;1" 2>/dev/null
+isoinfo -i mcsos.iso -x "/BOOT/LIMINE/LIMINE.CONF;1" 2>/dev/null || isoinfo -i mcsos.iso -x "/LIMINE.CONF;1" 2>/dev/null
+mkdir -p /tmp/iso_old
+mount -o loop mcsos.iso /tmp/iso_old
+cat /tmp/iso_old/boot/limine/limine.conf
+printf 'timeout: 3\nserial: yes\n\n/MCSOS 260502 M12\n    protocol: limine\n    path: boot():/boot/kernel.elf\n    cmdline: mcsos.version=260502 mcsos.milestone=M12 console=serial\n'   > build/iso_root/boot/limine/limine.conf
+cp build/iso_root/boot/limine/limine.conf build/iso_root/limine.conf
+cat build/iso_root/boot/limine/limine.conf
+umount /tmp/iso_old
+xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -isohybrid-gpt-basdat   -o build/mcsos.iso   build/iso_root
+limine/limine bios-install build/mcsos.iso
+echo "[OK] ISO rebuilt"
+cd ~/
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial.log   -no-reboot   -no-shutdown   -d int,guest_errors   -D evidence/M12/qemu/qemu-debug.log   -cdrom src/mcsos/build/mcsos.iso   -display none
+cat evidence/M12/qemu/serial.log
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial.log   -no-reboot   -no-shutdown   -cdrom src/mcsos/build/mcsos.iso   -display none
+cat evidence/M12/qemu/serial.log
+qemu-system-x86_64   -machine q35   -m 512M   -serial stdio   -no-reboot   -no-shutdown   -cdrom src/mcsos/build/mcsos.iso   -display none
+mkdir -p /tmp/iso_new
+mount -o loop src/mcsos/build/mcsos.iso /tmp/iso_new
+ls /tmp/iso_new/boot/
+cat /tmp/iso_new/boot/limine/limine.conf
+umount /tmp/iso_new
+ls -lh /tmp/iso_new/boot/kernel.elf 2>/dev/null || mount -o loop src/mcsos/build/mcsos.iso /tmp/iso_new && ls -lh /tmp/iso_new/boot/kernel.elf
+ls -lh /tmp/iso_old/boot/kernel.elf 2>/dev/null || mount -o loop src/mcsos/mcsos.iso /tmp/iso_old && ls -lh /tmp/iso_old/boot/kernel.elf
+readelf -h /tmp/iso_new/boot/kernel.elf | head -15
+readelf -h /tmp/iso_old/boot/kernel.elf | head -15
+umount /tmp/iso_new /tmp/iso_old 2>/dev/null
+qemu-system-x86_64   -machine q35   -m 512M   -serial stdio   -no-reboot   -no-shutdown   -cdrom src/mcsos/mcsos.iso   -display none
+qemu-system-x86_64   -machine q35   -m 512M   -serial stdio   -no-reboot   -no-shutdown   -cdrom src/mcsos/build/mcsos.iso   -display none
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial.log   -no-reboot   -no-shutdown   -d int,guest_errors   -D evidence/M12/qemu/qemu-debug.log   -cdrom build/mcsos.iso
+cd src/mcsos
+# Copy ISO lama
+cp mcsos.iso build/mcsos_m12.iso
+# Mount ISO lama untuk ambil strukturnya
+mkdir -p /tmp/iso_base
+mount -o loop mcsos.iso /tmp/iso_base
+# Salin seluruh struktur ISO lama
+rm -rf build/iso_root
+cp -r /tmp/iso_base/. build/iso_root/
+umount /tmp/iso_base
+# Ganti hanya kernel.elf dengan yang baru
+cp build/kernel.elf build/iso_root/boot/kernel.elf
+# Lihat isi iso_root
+ls build/iso_root/boot/
+cat build/iso_root/boot/limine/limine.conf
+xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -isohybrid-gpt-basdat   -o build/mcsos.iso   build/iso_root
+limine/limine bios-install build/mcsos.iso
+echo "[OK] ISO M12 rebuilt"
+cd ~/
+qemu-system-x86_64   -machine q35   -m 512M   -serial stdio   -no-reboot   -no-shutdown   -cdrom src/mcsos/build/mcsos.iso   -display none
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial.log   -no-reboot   -no-shutdown   -cdrom src/mcsos/build/mcsos.iso   -display none
+cat evidence/M12/qemu/serial.log
+grep "M12" evidence/M12/qemu/serial.log
+cd src/mcsos
+git add kernel/core/lockdep.c         kernel/core/spinlock.c         kernel/core/mutex.c         kernel/core/m12_sync_selftest.c         kernel/include/mcs_sync.h         kernel/core/kmain.c
+git commit -m "M12: integrate sync selftest into kernel, QEMU serial log confirms selftest passed"
 git log --oneline -3
+cd ~/
+git add evidence/M12/qemu/
+git commit -m "M12: add QEMU serial log evidence, selftest passed confirmed"
+git log --oneline -3
+git rev-parse HEAD
+git log --oneline -5
+cat evidence/M12/preflight.log
+cd src/mcsos
+cp kernel/core/m12_sync_selftest.c kernel/core/m12_sync_selftest.c.bak
+cat > kernel/core/m12_sync_selftest.c << 'ENDOFFILE'
+#include <mcs_sync.h>
+
+static mcs_spinlock_t boot_stats_lock;
+static mcs_lockdep_state_t boot_lockdep;
+static uint64_t boot_counter;
+
+void m12_sync_selftest(void) {
+    mcs_lockdep_init(&boot_lockdep);
+    mcs_spin_init(&boot_stats_lock, 10u, "boot_stats");
+
+    /* FORCED FAIL TEST: acquire rank yang salah untuk trigger panic path */
+    if (mcs_lockdep_before_acquire(&boot_lockdep, 10u, "boot_stats") != MCS_SYNC_OK) {
+        for (;;) { __asm__ volatile ("hlt"); }
+    }
+
+    mcs_spin_lock(&boot_stats_lock);
+    boot_counter++;
+    mcs_spin_unlock(&boot_stats_lock);
+
+    /* Paksa failure: acquire rank lebih rendah untuk trigger EDEADLK */
+    if (mcs_lockdep_before_acquire(&boot_lockdep, 5u, "forced_fail") != MCS_SYNC_EDEADLK) {
+        for (;;) { __asm__ volatile ("hlt"); }
+    }
+
+    /* Sampai sini berarti panic path terdeteksi dengan benar */
+    for (;;) { __asm__ volatile ("hlt"); }
+}
+ENDOFFILE
+
+cat -n kernel/core/m12_sync_selftest.c
+make 2>&1 | tail -5
+bash scripts/make_iso.sh 2>&1 | tail -5
+mkdir -p /tmp/iso_base
+mount -o loop mcsos.iso /tmp/iso_base
+rm -rf build/iso_root
+cp -r /tmp/iso_base/. build/iso_root/
+umount /tmp/iso_base
+cp build/kernel.elf build/iso_root/boot/kernel.elf
+xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -isohybrid-gpt-basdat   -o build/mcsos.iso   build/iso_root
+limine/limine bios-install build/mcsos.iso
+echo "[OK] ISO panic test rebuilt"
+cd ~/
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial_panic_test.log   -no-reboot   -no-shutdown   -cdrom src/mcsos/build/mcsos.iso   -display none
+cat evidence/M12/qemu/serial_panic_test.log
+cd src/mcsos
+cp kernel/core/m12_sync_selftest.c.bak kernel/core/m12_sync_selftest.c
+rm kernel/core/m12_sync_selftest.c.bak
+cat -n kernel/core/m12_sync_selftest.c
+make 2>&1 | tail -5
+mkdir -p /tmp/iso_base
+mount -o loop mcsos.iso /tmp/iso_base
+rm -rf build/iso_root
+cp -r /tmp/iso_base/. build/iso_root/
+umount /tmp/iso_base
+cp build/kernel.elf build/iso_root/boot/kernel.elf
+xorriso -as mkisofs   -b boot/limine/limine-bios-cd.bin   -no-emul-boot -boot-load-size 4 -boot-info-table   --efi-boot boot/limine/limine-uefi-cd.bin   -efi-boot-part --efi-boot-image   -isohybrid-gpt-basdat   -o build/mcsos.iso   build/iso_root
+limine/limine bios-install build/mcsos.iso
+echo "[OK] ISO final rebuilt"
+cd ~/
+qemu-system-x86_64   -machine q35   -m 512M   -serial file:evidence/M12/qemu/serial_final.log   -no-reboot   -no-shutdown   -cdrom src/mcsos/build/mcsos.iso   -display none
+cat evidence/M12/qemu/serial_final.log
+grep "M12" evidence/M12/qemu/serial_final.log
+cd src/mcsos
+git add kernel/core/m12_sync_selftest.c
+git commit -m "M12: restore selftest to normal after panic path test"
+git log --oneline -3
+cd ~/
+git add evidence/M12/qemu/serial_panic_test.log         evidence/M12/qemu/serial_final.log
+git commit -m "M12: add panic path test log and final serial log evidence"
+git log --oneline -5
+git rev-parse HEAD
 uname -a
 cat /etc/os-release | head -5
+clang --version || true
+cc --version | head -n 1 || true
+make --version | head -n 1
+qemu-system-x86_64 --version | head -n 1 || true
+gdb --version | head -n 1 || true
+nm --version | head -n 1 || true
+readelf --version | head -n 1 || true
+objdump --version | head -n 1 || true
+git --version
+cat evidence/M12/preflight.log
+find evidence/M12 -type f | sort
+git log --oneline -5
+cat evidence/M12/sha256sums.txt
+cat evidence/M12/m12-build.log | grep -E "PASS|FAIL|host-test"
+ls build/m12/
+cp build/m12/host-test.log evidence/M12/host-test.log
+cat evidence/M12/host-test.log
+git add evidence/M12/host-test.log
+git commit -m "M12: add host-test.log to evidence"
+git log --oneline -3
+find evidence/M12 -type f | sort
+git status --short
+git branch --show-current
+git log --oneline -5
+ls -la
+find . -maxdepth 3 -type f | sort | sed -n '1,160p'
+git checkout -b praktikum-m13-vfs-ramfs
+mkdir -p include kernel/vfs tests build/m13
+nano include/mcs_vfs.h
+nano kernel/vfs/ramfs.c
+nano kernel/vfs/fd.c
+nano kernel/vfs/sys_vfs.c
+nano tests/m13_vfs_host_test.c
+nano Makefile.m13
+make -f Makefile.m13 clean
+make -f Makefile.m13 m13-all
+mkdir -p evidence/M13
+cp build/m13/host-test.log    evidence/M13/
+cp build/m13/nm-undefined.txt evidence/M13/
+cp build/m13/readelf-vfs.txt  evidence/M13/
+cp build/m13/objdump-vfs.txt  evidence/M13/
+cp build/m13/sha256sums.txt   evidence/M13/
+make -f Makefile.m13 clean
+make -f Makefile.m13 m13-all 2>&1 | tee evidence/M13/m13-build.log
+qemu-system-x86_64   -machine q35   -m 256M   -cdrom build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
+qemu-system-x86_64   -machine q35   -m 256M   -cdrom mcsos/build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown
+# Simpan QEMU log sebagai evidence
+qemu-system-x86_64   -machine q35   -m 256M   -cdrom mcsos/build/mcsos.iso   -serial stdio   -no-reboot   -no-shutdown 2>&1 | tee evidence/M13/qemu-smoke.log
+cp build/m13/host-test.log     evidence/M13/
+cp build/m13/nm-undefined.txt  evidence/M13/
+cp build/m13/readelf-vfs.txt   evidence/M13/
+cp build/m13/objdump-vfs.txt   evidence/M13/
+cp build/m13/sha256sums.txt    evidence/M13/
+ls -la evidence/M13/
+git add evidence/M13/ build/m13/         include/mcs_vfs.h         kernel/vfs/ramfs.c kernel/vfs/fd.c kernel/vfs/sys_vfs.c         tests/m13_vfs_host_test.c Makefile.m13
+git status --short
+git commit -m "M13: add VFS/FD/RAMFS host test PASS, freestanding audit, QEMU smoke evidence"
+git log --oneline -3
+sha256sum build/m13/* > build/m13/ci-artifacts.sha256
+cat build/m13/ci-artifacts.sha256
+bash --version | head -1
+cc --version | head -1
+clang --version | head -1
+ld --version | head -1
+readelf --version | head -1
+nm --version | head -1
+objdump --version | head -1
+make --version | head -1
+sha256sum --version | head -1
 qemu-system-x86_64 --version | head -1
-gdb --version 2>/dev/null | head -1 || echo "tidak ada"
-git log --oneline | grep -i "m8"
+( bash --version | head -1; cc --version | head -1; clang --version | head -1; ld --version | head -1; readelf --version | head -1; nm --version | head -1; objdump --version | head -1; make --version | head -1; sha256sum --version | head -1; qemu-system-x86_64 --version | head -1; echo "commit: $(git rev-parse HEAD)"; ) > evidence/M13/toolchain-versions.txt
+cat evidence/M13/toolchain-versions.txt
+git add build/m13/ci-artifacts.sha256 evidence/M13/toolchain-versions.txt
+git commit -m "M13: add CI artifact checksum and toolchain provenance"
+git log --oneline -3

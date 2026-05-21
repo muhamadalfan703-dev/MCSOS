@@ -1,0 +1,17 @@
+
+build/smoke/freestanding.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <m0_smoke_add>:
+   0:	55                   	push   %rbp
+   1:	48 89 e5             	mov    %rsp,%rbp
+   4:	50                   	push   %rax
+   5:	89 7d fc             	mov    %edi,-0x4(%rbp)
+   8:	89 75 f8             	mov    %esi,-0x8(%rbp)
+   b:	8b 45 fc             	mov    -0x4(%rbp),%eax
+   e:	03 45 f8             	add    -0x8(%rbp),%eax
+  11:	48 83 c4 08          	add    $0x8,%rsp
+  15:	5d                   	pop    %rbp
+  16:	c3                   	ret

@@ -12,3 +12,6 @@ third_party/limine/
 # Configs dikecualikan dari ignore
 !configs/
 !configs/**
+dist/
+mcsos.iso
+test

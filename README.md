@@ -1,20 +1,27 @@
-# MCSOS 260502
+# MCSOS — Kernel Development Project
 
-MCSOS 260502 adalah proyek sistem operasi pendidikan bertahap untuk target x86_64 dengan host pengembangan Windows 11 x64 melalui WSL 2.
+Bare-metal x86_64 kernel dari nol, dikerjakan bertahap per milestone (M0–M16)
+untuk praktikum Sistem Operasi.
 
-Status saat ini: M0 — baseline requirements, governance, dan lingkungan pengembangan reproducible.
+## Peta Branch per Milestone
 
-Target awal:
+| Milestone | Branch                          | Deskripsi                              |
+|-----------|----------------------------------|-----------------------------------------|
+| M0–M3     | `main`                           | Baseline toolchain, boot image, kernel ELF64 |
+| M4        | `m4-idt-exception-path`          | IDT, exception handling                 |
+| M5        | `praktikum/m5-timer-irq`         | PIT timer, IRQ0                         |
+| M8        | `m8-kernel-heap`                 | Kernel heap allocator                   |
+| M9        | `m9-scheduler`                   | Kernel threads & scheduler              |
+| M10       | `praktikum/m10-syscall-abi`      | Syscall ABI dispatcher                  |
+| M11       | `m11-elf-loader`                 | ELF64 user loader                       |
+| M12       | `m12-sync-root`                  | Spinlock, mutex, sync primitives        |
+| M13       | `m13-vfs-ramfs`                  | VFS & RAMFS                             |
+| M14       | `m14-block-device`               | Block device layer                      |
+| M15       | `m15-mcsfs1`                     | MCSFS1 filesystem                       |
+| M16       | `m16-journal-recovery`           | Journal recovery, MCSFS1J               |
+| —         | `root-main`                      | History gabungan tambahan               |
 
-- Arsitektur: x86_64
-- Emulator: QEMU system x86_64
-- Firmware emulator: OVMF / UEFI
-- Bahasa kernel awal: freestanding C17 dan assembly x86_64 minimal
-- Kernel model awal: monolithic educational kernel dengan boundary modular internal
-
-Perintah awal:
-
-```bash
-make meta
-make check
-make smoke
+## Cara checkout milestone tertentu
+​```bash
+git checkout <nama-branch>
+​```
